@@ -10,6 +10,16 @@ def normalized(location: str) -> str:
     return "".join(c for c in location.upper() if c.isalnum())
 
 
+def hawaii_today() -> date:
+    return datetime.now(timezone(timedelta(hours=-10))).date()
+
+
+def date_warnings(day: date, today: date) -> list[str]:
+    if (day.year, day.month, day.day) <= (today.year + 1, today.month, today.day):
+        return []
+    return [f"{day.isoformat()} is more than a year away. Check the year before saving."]
+
+
 def validate_review(data: Approval) -> tuple[date, time, time | None]:
     event = data.reviewed
     if not data.confirmed:
@@ -25,7 +35,7 @@ def validate_review(data: Approval) -> tuple[date, time, time | None]:
         end = time.fromisoformat(event.end_time) if event.end_time else None
     except ValueError:
         raise ValueError("Enter a valid date and time.") from None
-    if day < datetime.now(timezone(timedelta(hours=-10))).date():
+    if day < hawaii_today():
         raise ValueError("Choose an event date that has not passed in Hawaii.")
     if start.tzinfo or (end and end.tzinfo):
         raise ValueError("Use Hawaii local times.")
