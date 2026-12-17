@@ -9,6 +9,16 @@ from fastapi.testclient import TestClient
 from app import main
 
 
+def test_future_date_boundary() -> None:
+    from app.review import date_warnings
+
+    today = date(2027, 3, 1)
+    assert not date_warnings(date(2028, 3, 1), today)
+    assert date_warnings(date(2028, 3, 2), today)
+    assert not date_warnings(date(2029, 2, 28), date(2028, 2, 29))
+    assert date_warnings(date(2029, 3, 1), date(2028, 2, 29))
+
+
 def test_review_save_reopen_and_conflict(monkeypatch) -> None:
     seen = []
 
@@ -101,6 +111,15 @@ def test_review_save_reopen_and_conflict(monkeypatch) -> None:
                 data["reviewed"].update(title="Offline", location="")
                 offline = client.post("/api/events", json=data)
                 assert offline.status_code == 201
+                data["reviewed"].update(date="5555-03-05", title="Future event")
+                warning = client.post("/api/events", json=data)
+                assert warning.status_code == 409
+                assert "5555-03-05" in warning.text
+                data["warnings"] = warning.json()["detail"]
+                data["reviewed"]["date"] = "5555-03-06"
+                assert client.post("/api/events", json=data).status_code == 409
+                data["reviewed"]["date"] = "5555-03-05"
+                assert client.post("/api/events", json=data).status_code == 201
                 monkeypatch.setattr("app.embeddings.embed", fake_embed)
             with TestClient(app) as reopened:
                 result = reopened.get(f"/api/events/{event_id}").json()

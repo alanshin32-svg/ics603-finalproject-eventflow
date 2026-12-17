@@ -237,6 +237,10 @@ students” to find similar past events and reuse their wording. Later I will te
 beats keyword search, and whether it picks better style examples for new descriptions than “most
 recent of the same kind.”
 Human review
+When an officer tries to save an event more than one calendar year from today
+in Hawaii, show the full date and ask them to check the year. Require a second
+confirmation before saving, even without a room. Show conflicts in the same step.
+Editing the draft clears confirmation.
 The description grows and shrinks as the officer edits. Short source quotes appear inline.
 Quotes longer than 160 characters or spanning more than two lines open from a labeled
 control beside the field. The officer approves, edits, or rejects before
