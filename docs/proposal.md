@@ -25,7 +25,7 @@ Thursday” is resolved using the posted date, and the officer confirms it.
 Sample input set
 Eight synthetic inputs with the result I expect. Real ACM announcements will replace or join them
 where allowed (see Data source). Expected results assume the SIG list includes SWITCH, ICSpark,
-8bit, Grey Hats, Ballroom Dance, PANDA and use the Kind list defined under Data source and access
+8bit, Grey Hats, Ballroom Dance, PANDA and Game Dev and use the Kind list defined under Data source and access
 (Workshop, Social, Talk, Hackathon, Networking, Competition, Meeting, Other). To test whether
 EventFlow can detect potential scheduling conflicts, I may add a synthetic event to the database with
 the same date, time, and location as one of the test inputs.
@@ -106,8 +106,7 @@ Meeting, Other. I will copy this list once, exactly, from the ACM site's event f
 Kinds reference table, and use that table everywhere (the model prompt, validation, sample
 inputs). If the form differs from this list, the form wins and this proposal's examples are updated to
 match.
-• SIG list: copied by hand from the ACM site's event form (e.g. SWITCH, ICSpark, 8bit, Grey Hats,
-Ballroom Dance, PANDA).
+• The ACM form lists SWITCH, ICSpark, 8bit, Grey Hats, Ballroom Dance, PANDA and Game Dev.
 • Known rooms list: a short hand-made list of rooms ACM uses (e.g. POST 318, POST 302,
 Holmes Hall 244), used to normalize locations (see Check and flag).
 • These lists are reference data, not personal information.
@@ -190,9 +189,9 @@ are integer foreign keys. The database records entry, approval and review timest
 - **Time.** Use Hawaii local time. An optional end must be later than the start on
   the same calendar day. Never infer an end time from a missing value.
 - **Hosts.** Events and SIGs have a many-to-many relationship. An event can have
-  zero or more distinct SIGs and independently zero or more outside hosts. Each
+  zero or more distinct SIGs and independently zero or more outside hosts or sponsors. Each
   outside host belongs to one event and needs a nonblank name. Only include a URL
-  supplied for that host. Python defaults sort order to list position starting at 1.
+  supplied for that host. Python defaults sort order to list position starting at 0.
   Positions must be unique within the event. Show evidence for the SIG selection
   and each outside host. Leave both lists empty when no hosts are identified.
 - **Reference lists.** Every event has one kind and at most one

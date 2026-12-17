@@ -7,7 +7,11 @@ also checks for missing date and time. Review every field; nothing is saved.
 
 `POST /draft` returns `sigs` as an array of names and `source_quotes.sigs` as
 the supporting excerpt. Each `outside_hosts` entry has a name, optional URL,
-sort order (starting at 1 by default), and source quote. Both lists can be empty.
+sort order (starting at 0 by default), and source quote. Both lists can be empty.
+
+After applying the migrations, run `uv run python db/seed.py` once on an empty
+database. The synthetic fixtures include two events in POST 318 on October 22,
+2026, a joint SIG workshop, and a panel with multiple outside hosts.
 
 Install dependencies with `uv sync`, then start the app:
 
