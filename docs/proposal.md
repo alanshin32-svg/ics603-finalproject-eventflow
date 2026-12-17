@@ -246,7 +246,9 @@ confirm the event date before saving.
 ICSpace, ICSpace (POST 318B), POST 318B and POST318B share one room and conflict
 check. Preserve the officer's wording and keep POST 318 distinct. When the model
 infers the year from the posting date, ask the officer to confirm the proposed
-year in plain language.
+year in plain language. If the proposed four-digit year is absent from the
+date quote and the model has not flagged the date, the review page prompts
+the officer to check the year independently.
 When an officer tries to save an event more than one calendar year from today
 in Hawaii, show the full date and ask them to check the year. Require a second
 confirmation before saving, even without a room. Show conflicts in the same step.

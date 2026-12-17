@@ -121,6 +121,22 @@ async function main() {
   assertPreserved();
   console.log('PASS success: fields, quotes, flags, literal untrusted text, values, and restored submit');
 
+  for (const [quote,notes,expected] of [
+    ['Tuesday, September 28',[],/confirm the event year.*2027/],
+    ['September 28, 2027',[],/^$/],
+    ['September 28, 2027',['date'],/confirm the event date/],
+    ['September 28',['kind'],/confirm the event year.*2027/],
+  ]) {
+    pending=submit();
+    const sample={...draft,date:'2027-09-28',uncertain_fields:notes,
+      source_quotes:{...draft.source_quotes,date:quote}};
+    respond({ok:true,status:200,json:async()=>sample});
+    await pending;
+    assert.match(elements['uncertain-fields'].textContent,expected);
+    if(notes.includes('kind'))assert.match(elements['uncertain-fields'].textContent,/kind/);
+  }
+  console.log('PASS date review: inferred year, explicit year and independent flags');
+
   const failures = [
     [422, { detail: [{ loc: ['body', 'posted_date'], msg: 'Invalid date' }] }, /announcement|posted date/i],
     [503, { detail: 'sentinel-provider-detail' }, /configur|unavailable/i],
