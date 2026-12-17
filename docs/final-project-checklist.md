@@ -1,33 +1,36 @@
-# EventFlow work beyond the database take-home
+# EventFlow final project audit
 
-The [proposal](proposal.md) defines the workflow. The take-home covers the schema,
-sample data and one tested same-day location query. Track the remaining work here.
+Submission deadline is Friday, December 18, 2026 at 11:59 p.m. HST. Check access before the deadline.
 
-## Public demo and delivery
+## Application (50 points)
 
-- [ ] Confirm the presentation slot. For a December 17 talk, add the public Cloud Run URL to the sign-up sheet by December 16 and record the three-minute backup demo before presentation day.
-- [ ] Package FastAPI with a Dockerfile, deploy to public Cloud Run, test from another machine and redeploy automatically on merges to main.
-- [ ] Create a dedicated app login with minimum per-table privileges. Load credentials from Secret Manager. Limit model spending and Cloud Run instances.
-- [ ] Use only synthetic or permitted, sanitized public data. Explain the shared library before users paste text.
+- [x] **Core workflow (15).** [Open EventFlow](https://eventflow-443205028194.us-west1.run.app), review a structured draft against the announcement and quotes, then approve and [reopen a saved result](https://eventflow-443205028194.us-west1.run.app/events/83). Neon stores the announcement, event, hosts and field decisions.
+- [x] **Semantic feature (10).** [Saved events](https://eventflow-443205028194.us-west1.run.app/events) ranks pgvector embeddings. Try "preparing for a job interview" with the keyword filter and then Search by meaning. The library may change.
+- [x] **Evaluation (10).** [Report and chart](EVALUATIONS.md), [15 cases](../evaluations/cases.py), [paired results](../evaluations/v1.json) and [rubric](../evaluations/run.py). Both prompts passed 14/15. The judge agreed with two of three human reviews. Logfire showed the agent and model spans inside the draft request.
+- [x] **Tests and CI (5).** The [proposal](proposal.md) links all three acceptance criteria to tests. [Main workflow](https://github.com/alanshin32-svg/ics603-finalproject-eventflow/actions/workflows/tests.yml) runs Ruff, mypy and pytest. Verify again after final merges.
+- [x] **Deployment and spending controls (5), infrastructure.** Public Cloud Run URL checked from another device. Automatic deployment, one-instance limit, Secret Manager, dedicated runtime role and table grants verified.
+- [ ] Confirm the active course app key has a spending cap in the course dashboard, including after any key rotation.
+- [x] **Repository (5), code and access.** Public repository, pull requests, locked dependencies, Dockerfile, agent instructions, proposal, README app link and architecture diagram.
+- [ ] Add the three-minute video link to the [README](../README.md) and check playback signed out.
 
-## Officer workflow
+## Presentation (30 points)
 
-- [ ] Verify ACM form options and order. Load kinds, SIGs and rooms from Neon. Show source quotes alongside editable fields and keep the original visible.
-- [ ] Validate required fields, dates and classifications. Normalize locations, flag unknown rooms and use the take-home query to show existing titles and start times. Require confirmation for conflicts, relative dates and uncertain kinds.
-- [ ] Support edits and rejection. Save the announcement, event and field decisions atomically on approval. Preserve input and existing records on failure.
-- [ ] Open a bookmarkable event page with copy buttons. Verify browsing and reopening saved work after restart without regenerating the draft.
-- [ ] Confirm the embedding model and dimensions. Add pgvector by migration, embed saved records, handle missing embeddings and let officers search by meaning. Compare with keyword search.
+- [ ] Confirm the slot and URL entry. The URL was reported submitted. The rubric requires a three-minute recording before presentation day.
+- [ ] **Task, architecture and agent (10, 2 minutes).** Trace a draft through the README diagram. The model extracts fields. Python checks the schedule, calls the embedding service and writes approved records.
+- [ ] **Live demo (15, 3 minutes).** Start from one synthetic announcement, check evidence, correct or confirm a field, save and reopen. Use the backup video if needed.
+- [ ] **Building it (5, 1 minute).** Explain the missing-year warning and show a scored v1 case. The RSVP case illustrates how the judge missed the separate link field. The later resume workshop was a separate workflow check.
+- [ ] **Next improvement (30 seconds).** Explain how to evaluate tone or show the judge the complete form. Keep the talk and demo under eight minutes, followed by two minutes of questions.
+- [ ] Commit slides as `docs/presentation.pdf`.
 
-## Evidence and tests
+## Individual reflection (10 points)
 
-- [ ] Trace agent calls with Logfire. Version at least 15 Pydantic Evals cases with expected results. Check synthetic realism against at least five sanitized real announcements.
-- [ ] Compare deterministic checks and an LLM judge with human judgments. Run the same cases with and without up to two saved style examples, keeping other settings fixed. Check for copied facts.
-- [ ] Report settings, results, images and lessons in docs/EVALUATIONS.md. Time five manual entries versus EventFlow and count caught errors.
-- [ ] Link all three proposal acceptance criteria to tests. Verify missing date/time blocks saving and preserves input and existing rows. Keep pytest model calls simulated.
-- [ ] Confirm Ruff, mypy and pytest pass on main in GitHub Actions.
+- [ ] Write about one concrete experience, what happened and what you and the agent each did (5).
+- [ ] Explain what you learned and where you would want help next time (5). Commit about one page as `docs/reflection.pdf`.
 
-## Submission by December 18, 2026 at 11:59 p.m. HST
+## Final access check
 
-- [ ] Update AGENTS.md and the proposal. Add the architecture diagram, live URL and three-minute recording to the README. Ensure both instructors and both TAs have access.
-- [ ] Save slides as docs/presentation.pdf. Rehearse within eight minutes plus two minutes for questions. Cover the task, architecture, agent, live workflow, coding challenge, saved evaluation result and next improvement.
-- [ ] Write docs/reflection.pdf about one concrete experience and what you learned. Commit code, tests and evaluation materials. Confirm with TAs that files, app and video open.
+- [ ] Confirm with the TAs that the files open, the public workflow works and the video plays. Public availability alone cannot confirm their review.
+
+## Optional follow-up from the proposal
+
+A timed comparison with manual entry and a larger sample of permitted real announcements would strengthen the evidence. The current five long examples are synthetic.
