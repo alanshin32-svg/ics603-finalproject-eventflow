@@ -23,6 +23,11 @@ blank (general ACM event); Kind Networking (the officer confirms); Description d
 text, including that it runs 5-7 PM, and worded in the style of past ACM event descriptions. “This
 Thursday” is resolved using the posted date, and the officer confirms it.
 Sample input set
+Five additional [synthetic announcements](eventflow_synthetic_announcements.md) support
+manual review of hosting, classification and RSVP extraction. They retain public ACM
+Mānoa and SIG names and campus locations. Event details, outside hosts and URLs are
+fictional. The examples exclude personal information and verbatim Discord messages.
+
 Eight synthetic inputs with the result I expect. Real ACM announcements will replace or join them
 where allowed (see Data source). Expected results assume the SIG list includes SWITCH, ICSpark,
 8bit, Grey Hats, Ballroom Dance, PANDA and Game Dev and use the Kind list defined under Data source and access
@@ -141,7 +146,10 @@ empty and flagged. The slug is not written by the model since it already is writ
 website.
 The initial extraction slice uses the announcement, posted date, and this proposal's Kind
 and SIG lists as prompt reference data; it does not load reference tables or saved
-descriptions. It produces a plain factual description using only the new announcement.
+descriptions. New drafts use a warm, student-to-student invitation grounded in the
+announcement. A specific activity or a short question can open the description.
+Preserve deadlines, attendee instructions and exclusions. Keep the RSVP URL in its
+own field. Never add unsupported perks, requirements or activities.
 Relative dates are proposed using the posted date and flagged for human confirmation.
 A retrospective message with no upcoming event leaves event fields and quotes empty
 rather than inventing an event. The Python date/time absence check runs after extraction.
