@@ -5,7 +5,9 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 class Element {
-  constructor() {
+  constructor(tag='div') {
+    this.tagName=tag.toUpperCase();
+    this.dataset={};
     this.children = [];
     this.value = '';
     this.disabled = false;
@@ -18,6 +20,8 @@ class Element {
   replaceChildren(...children) { this.text = ''; this.children = children; }
   append(...children) { this.children.push(...children); }
   addEventListener(type, listener) { this.listeners[type] = listener; }
+  setAttribute(name,value){ this[name]=value; }
+  scrollIntoView(){}
 }
 
 async function main() {
@@ -25,7 +29,8 @@ async function main() {
   const script = page.match(/<script>([\s\S]*?)<\/script>/)[1];
   const elements = Object.fromEntries([
     'announcement-form', 'announcement', 'posted-date', 'submit-button',
-    'status', 'draft-fields', 'missing-fields', 'uncertain-fields'
+    'status', 'draft-fields', 'missing-fields', 'uncertain-fields',
+    'review','confirmed','save-status','save','room-note','reject','today','sample'
   ].map(id => [id, new Element()]));
   const announcement = '  <script>untrusted announcement</script>\nWorkshop  ';
   elements.announcement.value = announcement;
@@ -34,14 +39,21 @@ async function main() {
   let reject;
   let posted;
   vm.runInNewContext(script, {
+    location: {pathname:'/'},
+    Option: class extends Element {constructor(text,value){super('option');this.value=value;this.text=text}},
     document: {
       getElementById: id => {
         assert.ok(elements[id], `Unexpected element ${id}`);
         return elements[id];
       },
-      createElement: () => new Element()
+      createElement: tag => {
+        const node=new Element(tag);
+        Object.defineProperty(node,'id',{set(value){elements[value]=node}});
+        return node;
+      }
     },
     fetch: (url, options) => {
+      if(url==='/api/options')return Promise.resolve({ok:true,json:async()=>({kinds:['Workshop'],sigs:['SWITCH','8bit'],rooms:[]})});
       assert.equal(url, '/draft');
       assert.equal(options.method, 'POST');
       assert.equal(options.headers['Content-Type'], 'application/json');
@@ -73,16 +85,16 @@ async function main() {
   assert.deepEqual(posted, { announcement_text: announcement, posted_date: '2026-10-20' });
   respond({ ok: true, status: 200, json: async () => draft });
   await pending;
-  assert.equal(elements['draft-fields'].children.length, 9);
-  assert.match(elements['draft-fields'].textContent, /SWITCH, 8bit/);
-  assert.match(elements['draft-fields'].textContent, /Lab — https:\/\/lab.example.*Source: hosted by Lab/);
-  assert.match(elements['draft-fields'].textContent, /Outside host 2ClubSource: with Club/);
+  assert.equal(elements['draft-fields'].children.length, 12);
+  assert.deepEqual(elements['draft-fields'].children[8].children[1].children.map(
+    label=>label.children[0].checked), [true,true]);
+  assert.equal(elements.hosts.children[0].children[1].value,'https://lab.example');
+  assert.match(elements.hosts.textContent,/hosted by Lab.*with Club/);
   for (const key of ['title', 'description', 'date', 'time', 'kind', 'location']) {
-    assert.ok(elements['draft-fields'].textContent.includes(draft[key]));
+    assert.equal(elements['edit-'+key].value,draft[key]);
   }
-  for (const field of elements['draft-fields'].children) {
-    assert.equal(field.children[3].disabled, true);
-  }
+  assert.equal(elements.confirmed.checked,false);
+  assert.equal(elements.review.hidden,false);
   for (const quote of Object.values(draft.source_quotes)) {
     assert.ok(elements['draft-fields'].textContent.includes('Source: ' + quote));
   }

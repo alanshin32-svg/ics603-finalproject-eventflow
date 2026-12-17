@@ -5,3 +5,6 @@
 app/*
 !app/*.py
 !app/page.html
+!db/
+db/*
+!db/queries.py
