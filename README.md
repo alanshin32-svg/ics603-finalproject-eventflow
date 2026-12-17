@@ -1,5 +1,21 @@
 # EventFlow
 
+## Cloud Run
+
+The deployment target is the `eventflow` service in `us-west1`. The Dockerfile
+starts FastAPI on Cloud Run's assigned port. The source upload includes only
+application code, the HTML page, container build files and locked dependencies.
+Supply the course token via Secret Manager. The current draft-only app needs no
+database credentials at runtime.
+
+After a first deployment, configure GitHub Workload Identity Federation for
+this repository's main branch and set the repository variable
+`EVENTFLOW_WIF_PROVIDER` to the provider resource name. Until it is set, the
+deploy job stays disabled. Successful pushes to main then deploy the tested
+source to the same service, retaining its runtime settings and URL.
+
+## Local development
+
 Turn ACM announcements into event drafts for officer review. Paste an
 announcement and its posted date to extract title, description, date, time,
 location, SIGs, optional outside hosts, and kind with source quotes and missing/uncertain flags. Python

@@ -15,3 +15,30 @@ jobs:
       - run: uv run ruff check
       - run: uv run mypy
       - run: uv run pytest
+
+  deploy:
+    needs: tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.EVENTFLOW_WIF_PROVIDER != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: eventflow-production
+      cancel-in-progress: false
+    env:
+      PROJECT: project-cc9f7298-fb9c-484a-8d0
+      REGION: us-west1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.EVENTFLOW_WIF_PROVIDER }}
+          service_account: eventflow-deploy@${{ env.PROJECT }}.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Deploy tested source to EventFlow
+        run: |
+          gcloud run deploy eventflow --source=. --project="$PROJECT" \
+            --region="$REGION" --min=0 --max=1 --quiet

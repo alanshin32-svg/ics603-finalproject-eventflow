@@ -1,0 +1,9 @@
+*
+!Dockerfile
+!.dockerignore
+!pyproject.toml
+!uv.lock
+!app/
+app/*
+!app/*.py
+!app/page.html
