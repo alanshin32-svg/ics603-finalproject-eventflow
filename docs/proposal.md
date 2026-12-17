@@ -237,7 +237,9 @@ students” to find similar past events and reuse their wording. Later I will te
 beats keyword search, and whether it picks better style examples for new descriptions than “most
 recent of the same kind.”
 Human review
-Every drafted field is shown with its source quote. The officer approves, edits, or rejects before
+The description grows and shrinks as the officer edits. Short source quotes appear inline.
+Quotes longer than 160 characters or spanning more than two lines open from a labeled
+control beside the field. The officer approves, edits, or rejects before
 anything is saved. Relative dates (“this Thursday”), uncertain kinds, and scheduling warnings
 always need confirmation. The original text stays visible. In version one the officer copies the
 approved fields into the ACM site's form themselves.

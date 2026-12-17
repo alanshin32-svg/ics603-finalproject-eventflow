@@ -26,6 +26,7 @@ label,strong{display:block;font-weight:650;font-size:14px}
 input,textarea,select,button,.button{font:inherit;padding:11px 14px;border:1px solid #adc2ca;border-radius:8px;background:white;color:var(--ink)}
 input:not([type=checkbox]),textarea,select{width:100%;margin:6px 0;min-width:0}
 textarea{resize:vertical;min-height:110px}
+#edit-description{field-sizing:content;resize:none}
 input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;vertical-align:middle}
 button,.button{font-weight:650;font-size:14px;cursor:pointer;text-decoration:none}
 button:hover,.button:hover{border-color:var(--blue)}
@@ -45,7 +46,8 @@ p,.quote,.value,#status,#save-status{overflow-wrap:anywhere;white-space:pre-wrap
 #review label{margin-top:10px}
 #review .row label{margin:0}
 .host{display:grid;grid-template-columns:1fr 1.4fr 82px auto;align-items:center;gap:8px}
-.host small{grid-column:1/-1}
+.host small,.host details{grid-column:1/-1;min-width:0}
+#review summary{color:var(--blue);padding:5px 0}
 .item{display:block;color:inherit;text-decoration:none}
 .item:hover{border-color:var(--blue);text-decoration:none}
 .item small{color:#08705c;font-weight:bold}
@@ -131,6 +133,22 @@ function input(type,value,label) {
   node.placeholder=label;
   return node;
 }
+function evidence(label,quote,compact=false){
+  const text=quote||'';
+  const body=compact?el('small',text):el('p','Source: '+(text||'(blank)'),'quote');
+  if(text.length<=160 && text.split('\n').length<=2) return body;
+  const details=el('details',null,'quote');
+  details.append(el('summary',label+' source'),body);
+  return details;
+}
+function fitDescription(){
+  const box=$('edit-description');
+  if(!box || review.hidden) return;
+  box.style.height='auto';
+  box.style.height=(box.scrollHeight+box.offsetHeight-box.clientHeight)+'px';
+}
+const needsSizing=typeof window!=='undefined' && !window.CSS.supports('field-sizing','content');
+if(needsSizing) window.addEventListener('resize',fitDescription);
 function addHost(container,host={}) {
   const row=el('div',null,'host');
   const name=input('text',host.name,'Host name');
@@ -143,7 +161,7 @@ function addHost(container,host={}) {
   remove.type='button';
   remove.onclick=()=>{row.remove();changed()};
   row.dataset.quote=host.source_quote||'';
-  row.append(name,url,order,remove,el('small',row.dataset.quote));
+  row.append(name,url,order,remove,evidence('Outside host',row.dataset.quote,true));
   container.append(row);
 }
 function showDraft(draft) {
@@ -161,7 +179,7 @@ function showDraft(draft) {
       control.value=draft.kind;
     }
     if(type==='date') control.min=today();
-    field.append(heading,control,el('p','Source: '+(draft.source_quotes[key]||'(blank)'),'quote'));
+    field.append(heading,control,evidence(label,draft.source_quotes[key]));
     container.append(field);
   }
   const group=el('div',null,'field');
@@ -173,11 +191,11 @@ function showDraft(draft) {
     label.append(box,' '+name);
     checks.append(label);
   }
-  group.append(el('strong','Participating SIGs'),checks,el('p','Source: '+(draft.source_quotes.sigs||'(blank)'),'quote'));
+  group.append(el('strong','Participating SIGs'),checks,evidence('Participating SIGs',draft.source_quotes.sigs));
   const acm=el('label'), box=input('checkbox','','Show ACM as a host');
   box.id='acm';box.checked=!!draft.show_acm_as_host;
   acm.append(box,' Show ACM as a host alongside other organizers');
-  group.append(acm,el('small',draft.source_quotes.show_acm_as_host||'ACM is listed automatically when there are no other hosts.'));
+  group.append(acm,evidence('ACM host',draft.source_quotes.show_acm_as_host||'ACM is listed automatically when there are no other hosts.',true));
   const hosts=el('div');hosts.id='hosts';
   for(const host of draft.outside_hosts) addHost(hosts,host);
   const add=el('button','+ Add outside host');add.type='button';
@@ -186,6 +204,10 @@ function showDraft(draft) {
   $('missing-fields').textContent=draft.missing_fields.length?'Initially missing: '+draft.missing_fields.join(', '):'';
   $('uncertain-fields').textContent=draft.uncertain_fields.length?'Please confirm: '+draft.uncertain_fields.join(', '):'';
   review.hidden=false;
+  if(needsSizing){
+    $('edit-description').addEventListener('input',fitDescription);
+    fitDescription();
+  }
   changed();
   review.scrollIntoView({behavior:'smooth'});
 }

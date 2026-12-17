@@ -76,7 +76,7 @@ async function main() {
     ],
     kind: 'Workshop', missing_fields: ['time'], uncertain_fields: ['date'],
     source_quotes: {
-      title: 'Intro to Git', description: 'Join us', date: 'Nov 3', time: '6 PM',
+      title: 'Intro to Git', description: 'Join us\nBring a laptop\nMeet in the lab', date: 'Nov 3', time: '6 PM',
       location: 'Holmes 244', sigs: 'SWITCH and 8bit', kind: 'workshop'
     }
   };
@@ -86,6 +86,11 @@ async function main() {
   respond({ ok: true, status: 200, json: async () => draft });
   await pending;
   assert.equal(elements['draft-fields'].children.length, 12);
+  const evidence=elements['draft-fields'].children[1].children[2];
+  assert.equal(evidence.tagName,'DETAILS');
+  assert.equal(evidence.children[0].tagName,'SUMMARY');
+  assert.match(evidence.children[0].textContent,/Description/);
+  assert.equal(elements['draft-fields'].children[0].children[2].tagName,'P');
   assert.deepEqual(elements['draft-fields'].children[8].children[1].children.map(
     label=>label.children[0].checked), [true,true]);
   assert.equal(elements.hosts.children[0].children[1].value,'https://lab.example');
