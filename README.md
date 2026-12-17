@@ -1,5 +1,27 @@
 # EventFlow
 
+[Open EventFlow on Cloud Run](https://eventflow-443205028194.us-west1.run.app)
+
+Try a synthetic announcement such as “Intro to Git workshop hosted by 8bit
+on Jan 20, 2027 at 6 PM in POST 318.” Set the posted date to 2026-12-16.
+Check the draft against its source quotes. Saving is still in development.
+
+## Cloud Run
+
+The deployment target is the `eventflow` service in `us-west1`. The Dockerfile
+starts FastAPI on Cloud Run's assigned port. The source upload includes only
+application code, the HTML page, container build files and locked dependencies.
+Supply the course token via Secret Manager. The current draft-only app needs no
+database credentials at runtime.
+
+After a first deployment, configure GitHub Workload Identity Federation for
+this repository's main branch and set the repository variable
+`EVENTFLOW_WIF_PROVIDER` to the provider resource name. Until it is set, the
+deploy job stays disabled. Successful pushes to main then deploy the tested
+source to the same service, retaining its runtime settings and URL.
+
+## Local development
+
 Turn ACM announcements into event drafts for officer review. Paste an
 announcement and its posted date to extract title, description, date, time,
 location, SIGs, optional outside hosts, and kind with source quotes and missing/uncertain flags. Python

@@ -8,3 +8,4 @@ __pycache__/
 .superpowers/
 .neon
 node_modules/
+gha-creds-*.json
