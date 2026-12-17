@@ -174,6 +174,16 @@ function confirmationMessage(note,day){
   }
   return 'Please confirm: '+text;
 }
+function reviewMessages(draft){
+  const notes=draft.uncertain_fields;
+  const messages=notes.map(note=>confirmationMessage(note,draft.date));
+  const year=draft.date.slice(0,4);
+  const flagged=notes.some(note=>/^date\b/i.test(note.trim()));
+  if(!flagged && /^\d{4}$/.test(year) && !new RegExp('\\b'+year+'\\b').test(draft.source_quotes.date)){
+    messages.unshift('Please confirm the event year. The date quote doesn’t include '+year+'.');
+  }
+  return [...new Set(messages)].join('\n');
+}
 function showDraft(draft) {
   const container=$('draft-fields');
   container.replaceChildren();
@@ -212,9 +222,7 @@ function showDraft(draft) {
   add.onclick=()=>{addHost(hosts);changed()};
   container.append(group,el('strong','Outside hosts or sponsors · name, URL and order'),hosts,add);
   $('missing-fields').textContent=draft.missing_fields.length?'Initially missing: '+draft.missing_fields.join(', '):'';
-  $('uncertain-fields').textContent=draft.uncertain_fields.map(
-    note=>confirmationMessage(note,draft.date)
-  ).join('\n');
+  $('uncertain-fields').textContent=reviewMessages(draft);
   review.hidden=false;
   if(needsSizing){
     $('edit-description').addEventListener('input',fitDescription);
