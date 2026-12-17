@@ -1,5 +1,11 @@
 # EventFlow
 
+[Open EventFlow on Cloud Run](https://eventflow-443205028194.us-west1.run.app)
+
+Try a synthetic announcement such as “Intro to Git workshop hosted by 8bit
+on Jan 20, 2027 at 6 PM in POST 318.” Set the posted date to 2026-12-16.
+Check the draft against its source quotes. Saving is still in development.
+
 ## Cloud Run
 
 The deployment target is the `eventflow` service in `us-west1`. The Dockerfile
