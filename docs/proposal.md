@@ -18,7 +18,7 @@ website.
 Example input
 Posted Oct 20, 2026 (Tuesday). “Resume Review Day! This Thursday 5-7pm in POST 318. Bring a
 printed resume and ACM officers and industry volunteers will give you feedback. Pizza provided.”
-Expected draft: Title “Resume Review Day”; Date 2026-10-22; Time 17:00; Location POST 318; SIG
+Expected draft: Title “Resume Review Day”; Date 2026-10-22; Start 17:00, end 19:00; Location POST 318; SIG
 blank (general ACM event); Kind Networking (the officer confirms); Description drawn only from the
 text, including that it runs 5-7 PM, and worded in the style of past ACM event descriptions. “This
 Thursday” is resolved using the posted date, and the officer confirms it.
@@ -34,7 +34,7 @@ the same date, time, and location as one of the test inputs.
 5-7pm in POST 318. Bring a printed
 resume... Pizza provided. (Oct 20)
 All fields drafted as in the example above. date
-2026-10-22, time 17:00, location POST 318, kind
+2026-10-22, 17:00–19:00, location POST 318, kind
 Networking (confirmed by officer).
 Synthetic
 2 Intro to Git workshop, Nov 3, 6:00 PM,
@@ -67,9 +67,9 @@ Synthetic
 Flag: date is in the past. Synthetic
 7 Study session Thursday Oct 22 at 6pm
 in POST 318. (Oct 20)
-Warning: same location on the same day as saved
-Resume Review Day (shown with its 17:00 start
-time). Needs confirmation before saving.
+Potential conflict with Resume Review Day
+(17:00–19:00). The study session has no stated
+end time. Confirm before saving.
 Synthetic
 8 Thanks everyone who came to last
 week's meeting! Great turnout. (Oct
@@ -95,8 +95,7 @@ Workflow or component sketch
 ? Do people want/can it be integrated with the site?
 Update after instructor feedback (the sketch above is unchanged): in the “LLM extracts fields, chooses KIND”
 step, the backend also loads up to two past saved descriptions of the same kind from the database and gives
-them to the model as style examples only. Room names are normalized in code before the “same day?” rule
-runs.
+them to the model as style examples only. Python normalizes rooms before checking for conflicts.
 Data source and access
 • Past ACM event announcements that were already posted publicly, plus synthetic announcements
 I write myself. Personal details (phone numbers, personal emails, student names) will be removed
@@ -116,13 +115,12 @@ Holmes Hall 244), used to normalize locations (see Check and flag).
 using anything that was not public. No sensitive data and no PII. If any data might be sensitive I
 will contact the instructors before collecting it.
 Up to three core features
-1 Extract and classify: from pasted text, draft title, date, time, location, SIG, description, and a kind
+1 Extract and classify: draft title, date, start time, optional end time, location, SIG, description and a kind
 from the Kind list, each with the quote it came from. The description is worded in the style of past
 ACM descriptions, but every fact in it comes only from the announcement.
-2 Check and flag with exact rules: missing required field (title, date, time, description), date in the
-past, kind not in the list, and a warning when a saved event has the same location on the same
-day. Locations are normalized in code first (uppercase, spaces and punctuation removed,
-matched against the known rooms list), so “POST318” and “POST 318” count as the same room.
+2 Check and flag missing title, date, start time or description, past dates, invalid kinds
+and end times that do not follow the start on the same day. Check for confirmed overlaps
+and potential conflicts at the same normalized location (see Human review).
 3 Review, save, and search: the officer approves, edits, or rejects; approved drafts are saved with
 their announcement and shown in the ACM form's field order with copy buttons; past events can
 be searched by meaning.
@@ -138,8 +136,9 @@ LLM_MODEL, with Pydantic AI structured output over the Responses API. Model name
 remain configurable rather than hardcoded.
 For the full project, the model reads the announcement text, the posted date, the SIG list,
 the Kind list, and up to two
-past event descriptions as style examples. It returns title, date (ISO, YYYY-MM-DD), time (24-hour,
-HH:MM), location, description (1 to 3 sentences, including the end time if one is mentioned), sig (a
+past event descriptions as style examples. It returns title, date (ISO, YYYY-MM-DD), start time
+and any stated end time (24-hour HH:MM), location, description (1 to 3 sentences, including
+the end time if mentioned), sig (a
 name from the list, or empty), kind (one value from the list), a list of missing fields, a list of uncertain
 fields, and a source quote for each field. It must not invent values: anything absent from the text is left
 empty and flagged. The slug is not written by the model since it already is written by the ACM
@@ -165,19 +164,46 @@ events to detect same-location, same-day events and to find similar events; and 
 descriptions to pick style examples for the prompt. It never reads member accounts or personal
 information.
 Saved records
-Linked record types, all kept after a restart:
-• Announcements: original text, posted date, when it was entered.
-• Events: title, description, event date and time, location (as the officer approved it, plus a
-normalized location key used for the same-day check), optional SIG, and kind, linked to one
-announcement.
-• SIGs and Kinds: reference lists that events point to.
-• Review decisions: what the officer approved, edited, or rejected for each field.
-An announcement produces zero or one event; an event has one kind and at most one SIG; a SIG or
-kind can have many events.
-In the first version, extracted drafts will remain unsaved until the officer approves them. Once
-approved, the application will save the original announcement, reviewed event fields, and review
-decisions in PostgreSQL on Neon. Rejected or incomplete drafts will not be saved, and
-existing records will be unchanged.
+
+On approval, EventFlow saves the announcement, event and field decisions together in
+one PostgreSQL transaction on Neon. Rejected or incomplete drafts leave no records.
+Saved work survives restarts. Each of the six tables has a database-generated integer
+primary key called `id`. All columns are required unless marked optional. All references
+are integer foreign keys. The database records entry, approval and review timestamps automatically.
+
+| Table | Required columns besides id | Optional columns |
+| --- | --- | --- |
+| `announcements` | `original_text` (text), `posted_date` (date), `entered_at` (`timestamptz`) | None |
+| `events` | `announcement_id`, `title` and `description` (text), `event_date` (date), `start_time` (time), `kind_id`, `approved_at` (`timestamptz`) | `end_time` (time), `location` and `location_key` (text), `room_id`, `sig_id` |
+| `kinds` | `name` (text) | None |
+| `sigs` | `name` (text) | None |
+| `rooms` | `name` and `normalized_key` (text) | None |
+| `review_decisions` | `event_id`, `field_name` and `decision` (text), `reviewed_at` (`timestamptz`) | `original_value` and `source_quote` (text) |
+
+- **Announcements and events.** Each event references one announcement. A unique
+  `announcement_id` limits each announcement to zero or one event. Original text,
+  titles and descriptions cannot be blank. Announcement text and event titles may repeat.
+  Record entry and approval separately. Use the posted date to resolve relative dates.
+- **Time.** Use Hawaii local time. An optional end must be later than the start on
+  the same calendar day. Never infer an end time from a missing value.
+- **Reference lists.** Every event has one kind, at most one SIG and at most one
+  recognized room. Each can appear on many events. Names must be nonblank and
+  unique within each list. Ignore case for kinds and SIGs. Verify both lists against
+  the ACM form before seeding. Each room also has a unique nonblank key derived
+  by Python using the same normalization as event locations.
+- **Location.** Only the approved wording is editable. Python derives the comparison
+  key and room reference together whenever the location changes. The wording and
+  key must both be present or both absent. An unknown location retains both values
+  with no room reference. Clearing the location clears all three columns.
+- **Reviews.** Each decision belongs to one event. The pair of event and field is unique.
+  Allowed fields are `title`, `description`, `event_date`, `start_time`, `end_time`,
+  `location`, `kind` and `sig`. Record the AI suggestion and its supporting quote when
+  available. A field can be `approved`, `edited` or `rejected`. Read the final value from
+  the event and its references. Rejecting an optional suggestion can leave that field empty.
+- **Deletion.** Use RESTRICT for the announcement, kind, SIG and room references.
+  Deleting an event cascades to its review decisions and leaves its announcement intact.
+
+
 Create Event and Saved Events are the two main views. Approval opens a stable event
 page at /events/{id}. Officers can reopen it after a restart from a bookmark or the
 shared Saved Events library, see approved fields, original text, source quotes and
@@ -185,14 +211,15 @@ review decisions, and copy individual fields without another model call. The pub
 demo uses only synthetic or sanitized public announcements and has no individual accounts.
 Searchable text
 Saved Events supports semantic search using embeddings stored with pgvector in the
-same Neon database. Search includes event descriptions and original announcements.
+same Neon database. A later migration adds the event embedding. Search includes
+event descriptions and original announcements.
 An officer might search “career events for new
 students” to find similar past events and reuse their wording. Later I will test whether semantic search
 beats keyword search, and whether it picks better style examples for new descriptions than “most
 recent of the same kind.”
 Human review
 Every drafted field is shown with its source quote. The officer approves, edits, or rejects before
-anything is saved. Relative dates (“this Thursday”), uncertain kinds, and same-day location warnings
+anything is saved. Relative dates (“this Thursday”), uncertain kinds, and scheduling warnings
 always need confirmation. The original text stays visible. In version one the officer copies the
 approved fields into the ACM site's form themselves.
 In the initial extraction slice, the officer inspects the returned fields, quotes, and
@@ -200,12 +227,12 @@ missing/uncertain flags alongside the original text. The entered announcement an
 date stay visible after success or failure. Editing, copying, approval/rejection actions,
 and saving are later work; this slice creates no saved event. Every result still needs
 human review, including proposed relative dates and uncertain kinds.
-Same-day location warning. The warning compares normalized location and date, and shows the
-existing event's title and start time so the officer can see at a glance whether it is a real overlap or just
-two events in the same room at different times. It is a warning, not a block, so a false alarm costs one
-click. I am keeping the check day-level for version one because end times are outside version one
-(sample input 7 starts at 18:00 inside a 17:00-19:00 event, which a start-time-only comparison would
-miss). Comparing start times, and later end times, is a possible refinement.
+Scheduling warnings. Whenever location, date, start or end changes, compare saved events
+on that date with the same nonempty normalized location. If either event ends at or before
+the other starts, there is no warning. Otherwise, two known end times give a confirmed
+overlap. If either end is unknown, show a potential conflict. Show the saved event's title
+and start time and require explicit confirmation for either warning before saving.
+Officers can confirm two events in the same room on the same day.
 One failure case
 Input: “Come to our game night in the ACM lounge, bring friends!” (no date or time). What fails: the
 date and time cannot be determined. What the user sees: “Date missing” and “Time missing”
@@ -215,26 +242,26 @@ the details and run it again.
 Three acceptance criteria
 1 Given the Kind and SIG lists are loaded and no saved event is at POST 318 on 2026-10-22, when
 the officer pastes sample input 1 and approves the draft, then an event is saved (title Resume
-Review Day, 2026-10-22 17:00, POST 318, kind Networking as confirmed), linked to its
+Review Day, 2026-10-22 17:00–19:00, POST 318, kind Networking as confirmed), linked to its
 announcement, and still listed after a restart.
 2 Given an announcement with no date or time (sample input 3), when extraction runs, then the app
 flags the date and time as missing, does not guess them, and creates no event.
-3 Given a saved event at POST 318 on 2026-10-22, when the officer tries to save sample input 7
-(same location, same day, even if typed as “POST318”), then the app shows a warning that
-includes the existing event's start time, requires explicit confirmation before saving, and leaves the
-existing event unchanged.
+3 Given Resume Review Day at POST 318 on 2026-10-22 from 17:00 to 19:00, sample input 7
+at 18:00 with no end time triggers a potential conflict even for “POST318”. Show the saved
+title and 17:00 start, require confirmation and leave the existing event unchanged. Entering
+18:30 as the end changes the warning to a confirmed overlap. Moving the session to
+19:00–20:00 clears the warning.
 Outside version one
 • Submitting events into the ACM site automatically (needs API or database access I do not have
 yet).
 • Flyer image upload, OCR or vision reading, and image compression and WebP conversion.
-• Multiple events in one announcement or a batch of announcements, recurring events, end-time
-checks.
+• Multiple events in one announcement, batch input, recurring events and overnight or multi-day events.
 • Choosing style examples by semantic similarity (version one uses the most recent same-kind
 events).
 Open questions
 Decisions to make
 • Resolved: location matching will be done in code for version one: uppercase, remove spaces and
-punctuation (“POST318” becomes “POST 318”), then match against the known rooms list. A
+punctuation (“POST 318” becomes “POST318”), then match against the known rooms list. A
 location not on the list is kept as written, compared by its normalized text, and shown with a notice.
 • How many style examples help without hurting accuracy (one or two), and whether to take them
 from the same kind or from the same SIG.
