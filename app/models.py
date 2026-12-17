@@ -26,6 +26,10 @@ class DraftRequest(BaseModel):
         return value
 
 
+class SearchRequest(BaseModel):
+    query: str = Field(max_length=300, pattern=r"\S")
+
+
 class SourceQuotes(BaseModel):
     end_time: str = ""
     rsvp_link: str = ""

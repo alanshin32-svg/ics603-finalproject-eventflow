@@ -8,10 +8,10 @@ from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 
-from app import storage
+from app import embeddings, storage
 from app.agent import ConfigurationError, ExtractionError, extract_draft
 from app.drafting import Extractor, draft_event
-from app.models import Approval, DraftRequest, DraftResponse
+from app.models import Approval, DraftRequest, DraftResponse, SearchRequest
 
 app = FastAPI(title="EventFlow")
 
@@ -42,6 +42,14 @@ def options(conn: DB) -> dict[str, list[str]]:
 @app.get("/api/events")
 def events(conn: DB) -> list[dict[str, Any]]:
     return storage.library(conn)
+
+
+@app.post("/api/search")
+def search(request: SearchRequest, conn: DB) -> list[dict[str, Any]]:
+    vector = embeddings.embed(request.query.strip())
+    if vector is None:
+        raise HTTPException(503, "Semantic search unavailable. Try the keyword filter.")
+    return storage.nearest_events(conn, vector)
 
 
 @app.get("/api/events/{event_id}")

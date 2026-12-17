@@ -218,9 +218,12 @@ shared Saved Events library, see approved fields, original text, source quotes a
 review decisions, and copy individual fields without another model call. The public
 demo uses only synthetic or sanitized public announcements and has no individual accounts.
 Searchable text
-Saved Events supports semantic search using embeddings stored with pgvector in the
-same Neon database. A later migration adds the event embedding. Search includes
-event descriptions and original announcements.
+Saved Events filters titles, kinds and locations as the officer types. Search by meaning
+embeds the submitted phrase with text-embedding-3-small. On approval the same model
+embeds the title, kind, description and original announcement. The optional events.embedding
+column holds 1,536 dimensions in pgvector on Neon. The five nearest indexed events
+are ranked by cosine distance. If embedding fails, approval still saves the event and
+the keyword filter remains available. A maintenance job can index missing events later.
 An officer might search “career events for new
 students” to find similar past events and reuse their wording. Later I will test whether semantic search
 beats keyword search, and whether it picks better style examples for new descriptions than “most

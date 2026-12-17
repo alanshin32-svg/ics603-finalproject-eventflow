@@ -8,6 +8,7 @@ The full proposal is in docs/proposal.md.
 
 - `app/main.py`: FastAPI routes and the page. No business rules here.
 - `app/review.py`: approval validation, scheduling conflicts and field decisions.
+- `app/embeddings.py`: course gateway embeddings for event text and search queries.
 - `app/storage.py`: PostgreSQL reference lookups, approval writes and event retrieval.
 - `db/queries.py`: shared schedule lookup. Apply schema changes through new dbmate migrations.
 - `app/agent.py`: the Pydantic AI agent, extraction prompt, and model invocation.
