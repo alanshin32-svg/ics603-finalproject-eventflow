@@ -10,6 +10,14 @@ from app import main
 from app.review import normalized
 
 
+def test_campus_venues() -> None:
+    assert normalized("CC Ballroom") == normalized("Campus Center Ballroom")
+    assert normalized("Campus Center Dining Room") == normalized("Campus Center Executive Dining Room")
+    assert normalized("Information Technology Center, Room 105AB") == "ITC105AB"
+    assert normalized("ITC 105A") != normalized("ITC 105AB")
+    assert normalized("Off-campus cafe") == "OFFCAMPUSCAFE"
+
+
 def test_icspace_room_aliases() -> None:
     for name in ("ICSpace (POST 318B)", "post318b", "POST 318B", "ICSpace"):
         assert normalized(name) == "POST318B"
@@ -84,6 +92,8 @@ def test_review_save_reopen_and_conflict(monkeypatch) -> None:
             with TestClient(app) as client:
                 rooms = client.get("/api/options").json()["rooms"]
                 assert {"ICSPACEPOST318B", "POST318B", "ICSPACE"} <= set(rooms)
+                assert {"CAMPUSCENTERBALLROOM", "CCBALLROOM", "ITC105AB", "CAMPUSCENTERDININGROOM"} <= set(rooms)
+                assert "OFFCAMPUSCAFE" not in rooms
                 for field, bad in [
                     ("time", ""),
                     ("date", ""),

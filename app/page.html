@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EventFlow · ACM Mānoa</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2308705c'/%3E%3Cpath d='M7 11h18M11 6v5m10-5v5M10 20l4 4 8-9' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
 :root{--ink:#102e38;--blue:#164ac9;--line:#d5e1e3;--muted:#496570}
@@ -166,6 +167,7 @@ function addHost(container,host={}) {
 }
 function confirmationMessage(note,day){
   const text=note.replace(/\bposted_date\b/gi,'posting date');
+  if(/^date$/i.test(text.trim())) return 'Please confirm the event date before saving.';
   if(/^date\s*:/i.test(text) && /\byear\b/i.test(text) && /infer|assum|omitted/i.test(text) &&
      /posting date/i.test(text) && /^\d{4}-/.test(day)){
     return 'Please confirm the event year. We used '+day.slice(0,4)+' based on the posting date.';
