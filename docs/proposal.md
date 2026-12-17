@@ -23,6 +23,11 @@ blank (general ACM event); Kind Networking (the officer confirms); Description d
 text, including that it runs 5-7 PM, and worded in the style of past ACM event descriptions. “This
 Thursday” is resolved using the posted date, and the officer confirms it.
 Sample input set
+Five additional [synthetic announcements](eventflow_synthetic_announcements.md) support
+manual review of hosting, classification and RSVP extraction. They retain public ACM
+Mānoa and SIG names and campus locations. Event details, outside hosts and URLs are
+fictional. The examples exclude personal information and verbatim Discord messages.
+
 Eight synthetic inputs with the result I expect. Real ACM announcements will replace or join them
 where allowed (see Data source). Expected results assume the SIG list includes SWITCH, ICSpark,
 8bit, Grey Hats, Ballroom Dance, PANDA and Game Dev and use the Kind list defined under Data source and access
