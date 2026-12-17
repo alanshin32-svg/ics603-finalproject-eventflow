@@ -130,9 +130,9 @@ LLM role
 Initial extraction uses the course gateway's gpt-6.1-sol model, selected through
 LLM_MODEL, with Pydantic AI structured output over the Responses API. Model names
 remain configurable rather than hardcoded.
-For the full project, the model reads the announcement text, the posted date, the SIG list,
-the Kind list, and up to two
-past event descriptions as style examples. It returns title, date (ISO, YYYY-MM-DD), start time
+The model reads the announcement text, the posted date, the SIG list and the Kind list.
+Only the evaluation variant adds up to two past descriptions as style examples.
+It returns title, date (ISO, YYYY-MM-DD), start time
 and any stated end time (24-hour HH:MM), location, description (1 to 3 sentences, including
 the end time if mentioned), RSVP link, ACM co-host flag, all hosting SIGs from the reference list, outside hosts in
 announcement order, kind (one value from the list), a list of missing fields, a list of uncertain
@@ -146,9 +146,9 @@ Relative dates are proposed using the posted date and flagged for human confirma
 A retrospective message with no upcoming event leaves event fields and quotes empty
 rather than inventing an event. The Python date/time absence check runs after extraction.
 Style examples for the description. Limiting the description to facts in the text can make it flat, so
-the prompt includes one or two past saved descriptions as examples of ACM's tone, length, and
-phrasing. In version one these are the most recent saved events of the same kind (or the most recent
-events overall if none exist yet). The prompt tells the model that the examples are for style only: facts
+the experimental prompt includes one or two past saved descriptions as examples of ACM's tone, length, and
+phrasing. The experiment uses the last seed entries matching a kind mentioned in the input,
+falling back to the last two entries overall. The prompt tells the model that the examples are for style only: facts
 (names, dates, times, rooms, food, speakers) must come from the new announcement, and nothing
 from an example may be copied in as a fact. The description's source quote must still come from the
 announcement, and the officer reviews it before saving. Later, once semantic search exists
@@ -287,6 +287,13 @@ Technical details I will learn later
 • Whether the ACM site has an API (ask whoever maintains it), and whether the gateway model
 accepts images for a later flyer feature.
 Next investigation
+The first controlled evaluation uses 15 fixed synthetic cases in Pydantic Evals.
+Compare the current draft prompt with a version adding up to two descriptions
+from the sample event library. Use the same model and inputs, check selected
+fields exactly and judge description fidelity and usability. Compare a subset
+with human ratings and check realism against sanitized officer announcements.
+Keep examples out of the public prompt pending evidence of benefit. Use Logfire
+to inspect agent calls with message content disabled.
 Biggest uncertainty: how reliably the model extracts correct fields, especially dates, times, and kind,
 without inventing values. I will run the 8 sample inputs, plus 5 or more real public ACM
 announcements with personal details removed, through the course model and record each field as

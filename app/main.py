@@ -1,5 +1,6 @@
 import os
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -12,8 +13,16 @@ from app import embeddings, storage
 from app.agent import ConfigurationError, ExtractionError, extract_draft
 from app.drafting import Extractor, draft_event
 from app.models import Approval, DraftRequest, DraftResponse, SearchRequest
+from app.tracing import configure_tracing
 
-app = FastAPI(title="EventFlow")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    configure_tracing()
+    yield
+
+
+app = FastAPI(title="EventFlow", lifespan=lifespan)
 
 
 def get_extractor() -> Extractor:
