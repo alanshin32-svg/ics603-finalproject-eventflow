@@ -33,13 +33,37 @@ def request_body() -> dict[str, str]:
 def extracted() -> DraftResponse:
     return DraftResponse(
         title="Intro to Git", description="Join our Git workshop.",
-        date="  ", time="\t", location="", sig="", kind="Workshop",
+        date="  ", time="\t", location="", sigs=[], outside_hosts=[], kind="Workshop",
         missing_fields=[], uncertain_fields=["location"],
         source_quotes=SourceQuotes(
             title="Intro to Git", description="Intro to Git workshop",
-            date="", time="", location="", sig="", kind="workshop",
+            date="", time="", location="", sigs="", kind="workshop",
         ),
     )
+
+
+def test_joint_event_hosts(client: TestClient, monkeypatch: pytest.MonkeyPatch,
+                           extracted: DraftResponse) -> None:
+    data = extracted.model_dump()
+    data["sigs"] = ["SWITCH", "8bit"]
+    data["source_quotes"]["sigs"] = "SWITCH and 8bit"
+    data["outside_hosts"] = [
+        {"name": "Lab", "url": "https://lab.example", "source_quote": "Lab https://lab.example"},
+        {"name": "Club", "url": None, "source_quote": "Club"},
+    ]
+    model = TestModel(custom_output_args=data)
+    monkeypatch.setattr(agent, "build_gateway_model", lambda: model)
+    response = client.post("/draft", json={
+        "announcement_text": "Git workshop by SWITCH and 8bit with Lab https://lab.example and Club",
+        "posted_date": "2026-10-20",
+    })
+    assert response.status_code == 200
+    draft = response.json()
+    assert draft["sigs"] == data["sigs"]
+    assert draft["source_quotes"]["sigs"] == "SWITCH and 8bit"
+    assert draft["outside_hosts"] == [
+        {**host, "sort_order": i} for i, host in enumerate(data["outside_hosts"], 1)
+    ]
 
 
 def test_draft_uses_actual_input_and_merges_python_missing_flags(

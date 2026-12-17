@@ -16,10 +16,10 @@ def test_draft_answers_with_the_declared_fields() -> None:
     async def extract(request: DraftRequest) -> DraftResponse:
         return DraftResponse(
             title="Intro to Git", description="", date="", time="", location="",
-            sig="", kind="Workshop", missing_fields=[], uncertain_fields=[],
+            sigs=[], outside_hosts=[], kind="Workshop", missing_fields=[], uncertain_fields=[],
             source_quotes=SourceQuotes(
                 title="Intro to Git", description="", date="", time="", location="",
-                sig="", kind="workshop",
+                sigs="", kind="workshop",
             ),
         )
 
@@ -41,7 +41,8 @@ def test_draft_answers_with_the_declared_fields() -> None:
         "date",
         "time",
         "location",
-        "sig",
+        "sigs",
+        "outside_hosts",
         "kind",
         "missing_fields",
         "uncertain_fields",

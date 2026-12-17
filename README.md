@@ -2,8 +2,12 @@
 
 Turn ACM announcements into event drafts for officer review. Paste an
 announcement and its posted date to extract title, description, date, time,
-location, SIG, and kind with source quotes and missing/uncertain flags. Python
+location, SIGs, optional outside hosts, and kind with source quotes and missing/uncertain flags. Python
 also checks for missing date and time. Review every field; nothing is saved.
+
+`POST /draft` returns `sigs` as an array of names and `source_quotes.sigs` as
+the supporting excerpt. Each `outside_hosts` entry has a name, optional URL,
+sort order (starting at 1 by default), and source quote. Both lists can be empty.
 
 Install dependencies with `uv sync`, then start the app:
 

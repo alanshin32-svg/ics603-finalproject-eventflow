@@ -6,9 +6,9 @@ A web app that helps ACM officers turn informal event announcements into reviewe
 filled in to match the ACM website's event form.
 Intended user and problem
 The user is an ACM officer who adds events to the ACM website through its admin form. The form
-requires a title slug, image, description, event date and time, and kind, and also has optional location
-and SIG fields. Announcements arrive as free text (a message, an email, a post), so the officer
-re-types each detail by hand, picks the kind, the SIG, etc.
+requires a title slug, image, description, event date and time, and kind, and also has optional
+location, SIGs and outside hosts. Announcements arrive as free text (a message, an email,
+a post), so the officer re-types each detail and selects the kind and participating SIGs.
 Some events could be missed, information on events could be wrong, and making a description for
 the event can take a while. Only predetermined “kinds” of events can be selected and sometimes the
 user is unsure what to classify them as (see the Kind list under Data source and access).
@@ -115,7 +115,7 @@ Holmes Hall 244), used to normalize locations (see Check and flag).
 using anything that was not public. No sensitive data and no PII. If any data might be sensitive I
 will contact the instructors before collecting it.
 Up to three core features
-1 Extract and classify: draft title, date, start time, optional end time, location, SIG, description and a kind
+1 Extract and classify: draft title, date, start time, optional end time, location, SIGs, outside hosts, description and a kind
 from the Kind list, each with the quote it came from. The description is worded in the style of past
 ACM descriptions, but every fact in it comes only from the announcement.
 2 Check and flag missing title, date, start time or description, past dates, invalid kinds
@@ -138,8 +138,8 @@ For the full project, the model reads the announcement text, the posted date, th
 the Kind list, and up to two
 past event descriptions as style examples. It returns title, date (ISO, YYYY-MM-DD), start time
 and any stated end time (24-hour HH:MM), location, description (1 to 3 sentences, including
-the end time if mentioned), sig (a
-name from the list, or empty), kind (one value from the list), a list of missing fields, a list of uncertain
+the end time if mentioned), all hosting SIGs from the reference list, outside hosts in
+announcement order, kind (one value from the list), a list of missing fields, a list of uncertain
 fields, and a source quote for each field. It must not invent values: anything absent from the text is left
 empty and flagged. The slug is not written by the model since it already is written by the ACM
 website.
@@ -167,16 +167,19 @@ Saved records
 
 On approval, EventFlow saves the announcement, event and field decisions together in
 one PostgreSQL transaction on Neon. Rejected or incomplete drafts leave no records.
-Saved work survives restarts. Each of the six tables has a database-generated integer
-primary key called `id`. All columns are required unless marked optional. All references
+Saved work survives restarts. Seven of the eight tables have a generated integer primary
+key called `id`. The junction table uses the two referenced IDs as its primary key.
+All columns are required unless marked optional. All references
 are integer foreign keys. The database records entry, approval and review timestamps automatically.
 
 | Table | Required columns besides id | Optional columns |
 | --- | --- | --- |
 | `announcements` | `original_text` (text), `posted_date` (date), `entered_at` (`timestamptz`) | None |
-| `events` | `announcement_id`, `title` and `description` (text), `event_date` (date), `start_time` (time), `kind_id`, `approved_at` (`timestamptz`) | `end_time` (time), `location` and `location_key` (text), `room_id`, `sig_id` |
+| `events` | `announcement_id`, `title` and `description` (text), `event_date` (date), `start_time` (time), `kind_id`, `approved_at` (`timestamptz`) | `end_time` (time), `location` and `location_key` (text), `room_id` |
 | `kinds` | `name` (text) | None |
 | `sigs` | `name` (text) | None |
+| `event_sigs` | `event_id`, `sig_id` (composite primary key) | None |
+| `outside_hosts` | `event_id`, `name` (text), `sort_order` (integer) | `url` (text) |
 | `rooms` | `name` and `normalized_key` (text) | None |
 | `review_decisions` | `event_id`, `field_name` and `decision` (text), `reviewed_at` (`timestamptz`) | `original_value` and `source_quote` (text) |
 
@@ -186,7 +189,13 @@ are integer foreign keys. The database records entry, approval and review timest
   Record entry and approval separately. Use the posted date to resolve relative dates.
 - **Time.** Use Hawaii local time. An optional end must be later than the start on
   the same calendar day. Never infer an end time from a missing value.
-- **Reference lists.** Every event has one kind, at most one SIG and at most one
+- **Hosts.** Events and SIGs have a many-to-many relationship. An event can have
+  zero or more distinct SIGs and independently zero or more outside hosts. Each
+  outside host belongs to one event and needs a nonblank name. Only include a URL
+  supplied for that host. Python defaults sort order to list position starting at 1.
+  Positions must be unique within the event. Show evidence for the SIG selection
+  and each outside host. Leave both lists empty when no hosts are identified.
+- **Reference lists.** Every event has one kind and at most one
   recognized room. Each can appear on many events. Names must be nonblank and
   unique within each list. Ignore case for kinds and SIGs. Verify both lists against
   the ACM form before seeding. Each room also has a unique nonblank key derived
@@ -197,11 +206,14 @@ are integer foreign keys. The database records entry, approval and review timest
   with no room reference. Clearing the location clears all three columns.
 - **Reviews.** Each decision belongs to one event. The pair of event and field is unique.
   Allowed fields are `title`, `description`, `event_date`, `start_time`, `end_time`,
-  `location`, `kind` and `sig`. Record the AI suggestion and its supporting quote when
+  `location`, `kind`, `sigs` and `outside_hosts`. Review each host list as one field.
+  Store the original announcement excerpt as evidence and use the linked rows for
+  the approved hosts. Record the AI suggestion and its supporting quote when
   available. A field can be `approved`, `edited` or `rejected`. Read the final value from
   the event and its references. Rejecting an optional suggestion can leave that field empty.
 - **Deletion.** Use RESTRICT for the announcement, kind, SIG and room references.
-  Deleting an event cascades to its review decisions and leaves its announcement intact.
+  Deleting an event cascades to its reviews, SIG links and outside hosts. The
+  announcement and SIG reference records remain intact.
 
 
 Create Event and Saved Events are the two main views. Approval opens a stable event
