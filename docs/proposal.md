@@ -146,7 +146,10 @@ empty and flagged. The slug is not written by the model since it already is writ
 website.
 The initial extraction slice uses the announcement, posted date, and this proposal's Kind
 and SIG lists as prompt reference data; it does not load reference tables or saved
-descriptions. It produces a plain factual description using only the new announcement.
+descriptions. New drafts use a warm, student-to-student invitation grounded in the
+announcement. A specific activity or a short question can open the description.
+Preserve deadlines, attendee instructions and exclusions. Keep the RSVP URL in its
+own field. Never add unsupported perks, requirements or activities.
 Relative dates are proposed using the posted date and flagged for human confirmation.
 A retrospective message with no upcoming event leaves event fields and quotes empty
 rather than inventing an event. The Python date/time absence check runs after extraction.

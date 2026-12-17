@@ -8,7 +8,7 @@ Both prompts passed **14 of 15 cases**. Adding saved descriptions produced no me
 
 The [version 1 dataset](../evaluations/cases.py) fixes 15 synthetic announcements, expected fields and a posting date of October 20, 2026. Each went through EventFlow's extraction agent and missing-field rules twice. Both runs used gpt-6.1-sol via the course Responses gateway with default sampling settings and a 30-second extraction timeout.
 
-The baseline used the public prompt. The only change was an instruction block with one or two sample descriptions for tone and length. A literal event kind in the announcement selects matching examples from the reversed seed list. Otherwise we use the last two entries. This keeps the library fixed across runs. No saved user events were read or written.
+The baseline used the original public prompt. The only change was an instruction block with one or two sample descriptions for tone and length. A literal event kind in the announcement selects matching examples from the reversed seed list. Otherwise we use the last two entries. This keeps the library fixed across runs. No saved user events were read or written.
 
 | Check | Baseline | With examples |
 | --- | ---: | ---: |
@@ -23,18 +23,25 @@ The [judge rubric](../evaluations/run.py) asks the same model to score factual s
 
 ## Human review
 
-The project owner rated two drafts before seeing their individual judge scores. The review included the original announcement and explained that the schedule appears separately.
+The project owner reviewed three drafts with their announcements and the context of the separate form fields. The first two ratings preceded disclosure of individual judge scores. The hackathon review followed discussion of the RSVP issue.
 
 | Case and variant | Human | Judge | What the reviewer checked |
 | --- | --- | --- | --- |
 | joint, with examples | Pass | Pass | Both organizers, room and laptop instruction survived the rewrite. |
 | sponsor, baseline | Pass | Pass | The draft named the sponsor and preserved the warning that food would be unavailable. |
+| rsvp, baseline | Pass | Fails usability | The reviewer found the description factual and usable with the separate RSVP link, but the wording felt stilted. |
 
-The judge agreed on 2 of 2 reviewed drafts. Both were positive examples, so this comparison cannot tell us how well the judge identifies unacceptable drafts.
+The judge agreed on **2 of 3 drafts (66.7%)**. All three passed human review. This small sample cannot tell us how well the judge identifies unacceptable drafts.
 
 ## What the scores missed
 
 Both hackathon drafts correctly extracted the October 30 start, distinguished the October 25 deadline, and put the link in the RSVP field. The judge saw only the descriptions and penalized both for omitting that link. A better follow-up would show the judge the separate RSVP field and check whether students can find the link anywhere in the published event. The reported scores preserve the original rubric.
+
+## Follow-up on tone
+
+The original draft read “Join the hackathon on October 30 at 9 AM. Register by October 25.” It conveyed the details, but the review highlighted a gap in the rubric. Factuality and usability alone do not measure how inviting the description sounds.
+
+New drafts use a conversational invitation or an occasional relevant question while preserving deadlines and avoiding unsupported claims. The v1 runner disables this change for both conditions. The scores above do not measure the new voice. A follow-up comparison should ask students which version they would publish and score tone separately from accuracy.
 
 ## Realism check
 
