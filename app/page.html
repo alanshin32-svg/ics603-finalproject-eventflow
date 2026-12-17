@@ -277,8 +277,8 @@ review.onsubmit=async e=>{
     if(response.ok){location.assign('/events/'+data.id);return}
     if(response.status===409){
       warnings=data.detail;
-      $('save-status').textContent=warnings.join('\n')+'\nCheck the room and time before confirming.';
-      $('save').textContent='Confirm conflict & save';
+      $('save-status').textContent=warnings.join('\n');
+      $('save').textContent='Confirm schedule & save';
     }else $('save-status').textContent=typeof data.detail==='string'?data.detail:'Check required fields and host names and use distinct sort orders.';
   }catch{$('save-status').textContent='Could not verify the save. Check Saved events before retrying.'}
   finally{busy=false;review.inert=false;$('announcement-form').inert=false;$('save').disabled=false}

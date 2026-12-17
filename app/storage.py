@@ -7,7 +7,14 @@ from psycopg.rows import dict_row
 
 from app import embeddings
 from app.models import Approval
-from app.review import conflicts, decisions, normalized, validate_review
+from app.review import (
+    conflicts,
+    date_warnings,
+    decisions,
+    hawaii_today,
+    normalized,
+    validate_review,
+)
 from db.queries import find_same_day_events
 
 
@@ -36,14 +43,15 @@ def approve(conn: psycopg.Connection, data: Approval) -> int:
     sigs = conn.execute("SELECT id FROM sigs WHERE name=ANY(%s)", (e.sigs,)).fetchall()
     if len(sigs) != len(e.sigs):
         raise ValueError("Select listed SIGs.")
+    warnings = date_warnings(day, hawaii_today())
     if key:
         conn.execute(
             "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
             (day.isoformat() + key,),
         )
-        warnings = conflicts(find_same_day_events(conn, day, key), start, end)
-        if warnings and warnings != data.warnings:
-            raise ScheduleWarning(warnings)
+        warnings.extend(conflicts(find_same_day_events(conn, day, key), start, end))
+    if warnings and warnings != data.warnings:
+        raise ScheduleWarning(warnings)
     vector = embeddings.embed(
         embeddings.event_text(
             e.title.strip(),
