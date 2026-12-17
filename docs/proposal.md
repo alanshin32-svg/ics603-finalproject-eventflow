@@ -264,7 +264,7 @@ lets the officer include ACM alongside other hosts. When no other hosts are sele
 the ACM website lists ACM automatically. Officers can reject the entire draft without
 saving anything. Editing resets confirmations. Approved announcements, evidence
 and events are public, so users must remove personal information before drafting.
-Scheduling warnings. Whenever location, date, start or end changes, compare saved events
+Scheduling warnings. When the officer submits the reviewed draft, compare saved events
 on that date with the same nonempty normalized location. If either event ends at or before
 the other starts, there is no warning. Otherwise, two known end times give a confirmed
 overlap. If either end is unknown, show a potential conflict. Show the saved event's title
@@ -272,7 +272,7 @@ and start time and require explicit confirmation for either warning before savin
 Officers can confirm two events in the same room on the same day.
 One failure case
 Input: “Come to our game night in the ACM lounge, bring friends!” (no date or time). What fails: the
-date and time cannot be determined. What the user sees: “Date missing” and “Time missing”
+date and time cannot be determined. What the user sees: “Initially missing: date, time”
 highlighted, and the save button disabled until they provide them. What must remain unchanged: no
 event is created, existing events are untouched, and the pasted text stays in the box so they can add
 the details and run it again.
@@ -282,6 +282,8 @@ Use a future date when replaying the October examples after the events have pass
 [Approval and reopening (1), invalid fields (2) and overlap confirmation (3)](../tests/test_review.py)
 use isolated records. [Draft checks (2)](../tests/test_drafting.py) cover absent date and time.
 [Room lookup (3)](../tests/test_queries.py) covers matching dates and locations.
+[Review form failure (2)](../tests/page-smoke.cjs) verifies that the original
+announcement survives and saving stays disabled until both fields are supplied.
 
 1 Given the Kind and SIG lists are loaded and no saved event is at POST 318 on 2026-10-22, when
 the officer pastes sample input 1 and approves the draft, then an event is saved (title Resume
@@ -299,8 +301,7 @@ Outside version one
 yet).
 • Flyer image upload, OCR or vision reading, and image compression and WebP conversion.
 • Multiple events in one announcement, batch input, recurring events and overnight or multi-day events.
-• Choosing style examples by semantic similarity (version one uses the most recent same-kind
-events).
+• Choosing style examples by semantic similarity. Only the evaluation uses examples.
 Open questions
 Decisions to make
 • Resolved: location matching will be done in code for version one: uppercase, remove spaces and
@@ -309,15 +310,16 @@ location not on the list is kept as written, compared by its normalized text, an
 • How many style examples help without hurting accuracy (one or two), and whether to take them
 from the same kind or from the same SIG.
 Technical details I will learn later
-• How semantic search will work (including for choosing style examples) and how to deploy the app.
+• Whether semantic retrieval could improve the choice of writing examples.
 • Whether the ACM site has an API (ask whoever maintains it), and whether the gateway model
 accepts images for a later flyer feature.
 Next investigation
 The first controlled evaluation uses 15 fixed synthetic cases in Pydantic Evals.
-Compare the current draft prompt with a version adding up to two descriptions
+Compare the original draft prompt with a version adding up to two descriptions
 from the sample event library. Use the same model and inputs, check selected
 fields exactly and judge description fidelity and usability. Compare a subset
-with human ratings and check realism against sanitized officer announcements.
+with human ratings. The [evaluation report](EVALUATIONS.md) describes the comparison
+with public ACM event patterns and five longer synthetic posts.
 Keep examples out of the public prompt pending evidence of benefit. Use Logfire
 to inspect agent calls with message content disabled. Pytest keeps synthetic
 failure scenarios out of the hosted dashboard by disabling trace export.

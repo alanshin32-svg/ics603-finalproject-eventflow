@@ -2,6 +2,8 @@
 
 [Open EventFlow on Cloud Run](https://eventflow-443205028194.us-west1.run.app)
 
+[Evaluation report and chart](docs/EVALUATIONS.md) · [Synthetic announcements](docs/eventflow_synthetic_announcements.md) · [Submission checklist](docs/final-project-checklist.md)
+
 Try a synthetic announcement such as “Intro to Git workshop hosted by 8bit
 on Jan 20, 2027 at 6 PM in POST 318.” Set the posted date to 2026-12-16.
 Or use **Try an example** for a relative date. Check the source quotes, edit the
@@ -14,6 +16,8 @@ flowchart LR
     A[Officer browser] --> B[FastAPI on Cloud Run]
     B --> C[Pydantic AI]
     C --> D[Course model gateway]
+    B -->|Embedding requests| D
+    C -->|Trace metadata| I[Logfire]
     B -->|Event and query embeddings| D
     B --> E[(Neon PostgreSQL + pgvector)]
     F[Secret Manager] --> B
@@ -78,14 +82,18 @@ Keep credentials in the environment or the untracked `.env` only.
 LLM_API_TOKEN=
 LLM_API_GATEWAY=
 LLM_MODEL=
+DATABASE_URL=
+LOGFIRE_TOKEN=
 ```
 
 `LLM_API_TOKEN` is the course gateway token, `LLM_API_GATEWAY` is its OpenAI
 compatible base URL, and `LLM_MODEL` is the model identifier confirmed by the
 course gateway. Extraction uses the Responses API for structured-output tool
 calls, as required by models such as `gpt-6.1-sol`. No model name is hardcoded.
-Settings are loaded only when
-extraction is requested, so the page and simulated tests work without them.
+Set `DATABASE_URL` to a migrated PostgreSQL database with pgvector. The app
+uses a restricted login in production. Use a separate development database
+with permission to insert test reference rows for pytest. The optional
+`LOGFIRE_TOKEN` enables hosted traces. Pytest disables hosted export.
 
 Run the project checks:
 
@@ -100,9 +108,8 @@ Tests prohibit real model requests and use simulated model output. They verify
 validation, the route-to-agent-to-rule flow, typed output, and safe errors. The
 Node smoke check executes the page script with minimal DOM/fetch stand-ins;
 it is not browser verification. These checks do not establish
-real extraction accuracy. A live course-gateway smoke test with `gpt-6.1-sol`
-and the Responses API returned the expected fields for one synthetic workshop
-announcement. Broader extraction-quality evaluation remains to be done.
+real extraction accuracy. The [evaluation report](docs/EVALUATIONS.md)
+compares two prompts on 15 cases and covers the longer workflow checks.
 Every real draft requires human review, especially proposed relative dates.
 
 Blank announcements or missing/invalid posted dates return 422 before

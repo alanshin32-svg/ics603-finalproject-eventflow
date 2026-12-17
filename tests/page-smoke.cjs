@@ -137,6 +137,23 @@ async function main() {
   }
   console.log('PASS date review: inferred year, explicit year and independent flags');
 
+  pending=submit();
+  respond({ok:true,status:200,json:async()=>({
+    ...draft,date:'',time:'',missing_fields:['date','time'],uncertain_fields:[]
+  })});
+  await pending;
+  assert.match(elements['missing-fields'].textContent,/date.*time/);
+  assert.equal(elements.save.disabled,true);
+  assertPreserved();
+  elements['edit-date'].value='2027-09-28';
+  elements.review.listeners.input({target:elements['edit-date']});
+  assert.equal(elements.save.disabled,true);
+  elements['edit-time'].value='17:00';
+  elements.review.listeners.input({target:elements['edit-time']});
+  assert.equal(elements.save.disabled,false);
+  assert.equal(elements.confirmed.checked,false);
+  console.log('PASS missing schedule: input preserved and save blocked until both fields supplied');
+
   const failures = [
     [422, { detail: [{ loc: ['body', 'posted_date'], msg: 'Invalid date' }] }, /announcement|posted date/i],
     [503, { detail: 'sentinel-provider-detail' }, /configur|unavailable/i],
