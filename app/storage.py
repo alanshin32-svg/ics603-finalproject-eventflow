@@ -8,6 +8,7 @@ from psycopg.rows import dict_row
 from app import embeddings
 from app.models import Approval
 from app.review import (
+    ROOM_ALIASES,
     conflicts,
     date_warnings,
     decisions,
@@ -24,12 +25,13 @@ class ScheduleWarning(Exception):
 
 
 def references(conn: psycopg.Connection) -> dict[str, list[str]]:
+    rooms = {row[0] for row in conn.execute("SELECT normalized_key FROM rooms")}
     return {
         "kinds": [
             row[0] for row in conn.execute("SELECT name FROM kinds ORDER BY name")
         ],
         "sigs": [row[0] for row in conn.execute("SELECT name FROM sigs ORDER BY name")],
-        "rooms": [row[0] for row in conn.execute("SELECT normalized_key FROM rooms")],
+        "rooms": sorted(rooms | {alias for alias, key in ROOM_ALIASES.items() if key in rooms}),
     }
 
 

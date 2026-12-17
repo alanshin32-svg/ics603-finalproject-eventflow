@@ -112,7 +112,7 @@ Kinds reference table, and use that table everywhere (the model prompt, validati
 inputs). If the form differs from this list, the form wins and this proposal's examples are updated to
 match.
 • The ACM form lists SWITCH, ICSpark, 8bit, Grey Hats, Ballroom Dance, PANDA and Game Dev.
-• Known rooms list: a short hand-made list of rooms ACM uses (e.g. POST 318, POST 302,
+• Known rooms list: a short hand-made list of rooms ACM uses (e.g. POST 318, POST 318B, POST 302,
 Holmes Hall 244), used to normalize locations (see Check and flag).
 • These lists are reference data, not personal information.
 • Permission: I will use only announcements I am allowed to share and ask the other officers before
@@ -237,6 +237,10 @@ students” to find similar past events and reuse their wording. Later I will te
 beats keyword search, and whether it picks better style examples for new descriptions than “most
 recent of the same kind.”
 Human review
+ICSpace, ICSpace (POST 318B), POST 318B and POST318B share one room and conflict
+check. Preserve the officer's wording and keep POST 318 distinct. When the model
+infers the year from the posting date, ask the officer to confirm the proposed
+year in plain language.
 When an officer tries to save an event more than one calendar year from today
 in Hawaii, show the full date and ask them to check the year. Require a second
 confirmation before saving, even without a room. Show conflicts in the same step.

@@ -53,7 +53,7 @@ async function main() {
       }
     },
     fetch: (url, options) => {
-      if(url==='/api/options')return Promise.resolve({ok:true,json:async()=>({kinds:['Workshop'],sigs:['SWITCH','8bit'],rooms:[]})});
+      if(url==='/api/options')return Promise.resolve({ok:true,json:async()=>({kinds:['Workshop'],sigs:['SWITCH','8bit'],rooms:['ICSPACEPOST318B']})});
       assert.equal(url, '/draft');
       assert.equal(options.method, 'POST');
       assert.equal(options.headers['Content-Type'], 'application/json');
@@ -69,12 +69,14 @@ async function main() {
   };
   const draft = {
     title: '<img src=x onerror=alert(1)>', description: 'Join the workshop.',
-    date: '2026-11-03', time: '18:00', location: 'Holmes 244', sigs: ['SWITCH', '8bit'],
+    date: '2026-11-03', time: '18:00', location: 'ICSpace (POST 318B)', sigs: ['SWITCH', '8bit'],
     outside_hosts: [
       {name: 'Lab', url: 'https://lab.example', sort_order: 1, source_quote: 'hosted by Lab'},
       {name: 'Club', url: null, sort_order: 2, source_quote: 'with Club'}
     ],
-    kind: 'Workshop', missing_fields: ['time'], uncertain_fields: ['date'],
+    kind: 'Workshop', missing_fields: ['time'], uncertain_fields: [
+      'date: The year 2026 is inferred from posted_date; confirm the event year.', 'Check the kind.'
+    ],
     source_quotes: {
       title: 'Intro to Git', description: 'Join us\nBring a laptop\nMeet in the lab', date: 'Nov 3', time: '6 PM',
       location: 'Holmes 244', sigs: 'SWITCH and 8bit', kind: 'workshop'
@@ -104,7 +106,10 @@ async function main() {
     assert.ok(elements['draft-fields'].textContent.includes('Source: ' + quote));
   }
   assert.ok(elements['missing-fields'].textContent.includes('time'));
-  assert.ok(elements['uncertain-fields'].textContent.includes('date'));
+  assert.match(elements['uncertain-fields'].textContent,/Please confirm the event year.*2026.*posting date/);
+  assert.doesNotMatch(elements['uncertain-fields'].textContent,/posted_date/);
+  assert.match(elements['uncertain-fields'].textContent,/Check the kind/);
+  assert.equal(elements['room-note'].textContent,'');
   assert.match(elements.status.textContent, /review/i);
   assertPreserved();
   console.log('PASS success: fields, quotes, flags, literal untrusted text, values, and restored submit');

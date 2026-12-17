@@ -164,6 +164,14 @@ function addHost(container,host={}) {
   row.append(name,url,order,remove,evidence('Outside host',row.dataset.quote,true));
   container.append(row);
 }
+function confirmationMessage(note,day){
+  const text=note.replace(/\bposted_date\b/gi,'posting date');
+  if(/^date\s*:/i.test(text) && /\byear\b/i.test(text) && /infer|assum|omitted/i.test(text) &&
+     /posting date/i.test(text) && /^\d{4}-/.test(day)){
+    return 'Please confirm the event year. We used '+day.slice(0,4)+' based on the posting date.';
+  }
+  return 'Please confirm: '+text;
+}
 function showDraft(draft) {
   const container=$('draft-fields');
   container.replaceChildren();
@@ -202,7 +210,9 @@ function showDraft(draft) {
   add.onclick=()=>{addHost(hosts);changed()};
   container.append(group,el('strong','Outside hosts or sponsors · name, URL and order'),hosts,add);
   $('missing-fields').textContent=draft.missing_fields.length?'Initially missing: '+draft.missing_fields.join(', '):'';
-  $('uncertain-fields').textContent=draft.uncertain_fields.length?'Please confirm: '+draft.uncertain_fields.join(', '):'';
+  $('uncertain-fields').textContent=draft.uncertain_fields.map(
+    note=>confirmationMessage(note,draft.date)
+  ).join('\n');
   review.hidden=false;
   if(needsSizing){
     $('edit-description').addEventListener('input',fitDescription);
