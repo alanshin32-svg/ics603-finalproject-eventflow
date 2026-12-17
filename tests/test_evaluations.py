@@ -45,6 +45,17 @@ def blank_model() -> TestModel:
     )
 
 
+def test_new_drafts_use_warm_voice_without_changing_v1(monkeypatch) -> None:
+    monkeypatch.setattr(agent, "build_gateway_model", blank_model)
+    request = agent.DraftRequest(
+        announcement_text="Hackathon Oct 30 at 9 AM", posted_date="2026-10-20"
+    )
+    with capture_run_messages() as messages:
+        asyncio.run(agent.extract_draft(request))
+    assert "warm, student-to-student" in str(messages)
+    assert "Never invent" in str(messages)
+
+
 def test_style_prompt_is_opt_in(monkeypatch) -> None:
     monkeypatch.setattr(agent, "build_gateway_model", blank_model)
     request = agent.DraftRequest(
@@ -52,7 +63,8 @@ def test_style_prompt_is_opt_in(monkeypatch) -> None:
     )
     for examples in ([], ["Example wording"]):
         with capture_run_messages() as messages:
-            asyncio.run(agent.extract_draft(request, examples=examples))
+            asyncio.run(agent.extract_draft(request, examples=examples, warm=False))
+        assert "warm, student-to-student" not in str(messages)
         assert ("Example wording" in str(messages)) == bool(examples)
 
 

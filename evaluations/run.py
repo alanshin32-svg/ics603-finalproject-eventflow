@@ -88,7 +88,8 @@ async def run_condition(condition: str, pacer: Pacer) -> None:
         )
 
         async def extract(request: DraftRequest):
-            return await extract_draft(request, examples=examples)
+            # Keep both v1 conditions on the prompt used for the published scores.
+            return await extract_draft(request, examples=examples, warm=False)
 
         await pacer.wait()
         with logfire.span("EventFlow case", case_name=name, condition=condition):
