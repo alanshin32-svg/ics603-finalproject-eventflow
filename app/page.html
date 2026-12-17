@@ -73,22 +73,29 @@
   <script>
     const fields = [
       ['title', 'Title'], ['description', 'Description'], ['date', 'Event date'],
-      ['time', 'Event time'], ['kind', 'Kind'], ['location', 'Location'], ['sig', 'SIG']
+      ['time', 'Event time'], ['kind', 'Kind'], ['location', 'Location']
     ];
 
     function showDraft(draft) {
       const container = document.getElementById('draft-fields');
       container.replaceChildren();
-      for (const [key, label] of fields) {
+      const rows = fields.map(([key, label]) => [label, draft[key], draft.source_quotes[key]]);
+      rows.push(['SIGs', draft.sigs.join(', '), draft.source_quotes.sigs]);
+      if (!draft.outside_hosts.length) rows.push(['Outside hosts', '', '']);
+      for (const host of draft.outside_hosts) {
+        rows.push(['Outside host ' + host.sort_order,
+          [host.name, host.url].filter(Boolean).join(' — '), host.source_quote]);
+      }
+      for (const [label, content, evidence] of rows) {
         const field = document.createElement('div');
         field.className = 'field';
         const heading = document.createElement('strong');
         heading.textContent = label;
         const value = document.createElement('p');
-        value.textContent = draft[key] || '(blank)';
+        value.textContent = content || '(blank)';
         const quote = document.createElement('p');
         quote.className = 'quote';
-        quote.textContent = 'Source: ' + (draft.source_quotes[key] || '(blank)');
+        quote.textContent = 'Source: ' + (evidence || '(blank)');
         const copy = document.createElement('button');
         copy.type = 'button';
         copy.disabled = true;

@@ -57,11 +57,15 @@ async function main() {
   };
   const draft = {
     title: '<img src=x onerror=alert(1)>', description: 'Join the workshop.',
-    date: '2026-11-03', time: '18:00', location: 'Holmes 244', sig: 'SWITCH',
+    date: '2026-11-03', time: '18:00', location: 'Holmes 244', sigs: ['SWITCH', '8bit'],
+    outside_hosts: [
+      {name: 'Lab', url: 'https://lab.example', sort_order: 1, source_quote: 'hosted by Lab'},
+      {name: 'Club', url: null, sort_order: 2, source_quote: 'with Club'}
+    ],
     kind: 'Workshop', missing_fields: ['time'], uncertain_fields: ['date'],
     source_quotes: {
       title: 'Intro to Git', description: 'Join us', date: 'Nov 3', time: '6 PM',
-      location: 'Holmes 244', sig: 'SWITCH', kind: 'workshop'
+      location: 'Holmes 244', sigs: 'SWITCH and 8bit', kind: 'workshop'
     }
   };
   let pending = submit();
@@ -69,8 +73,11 @@ async function main() {
   assert.deepEqual(posted, { announcement_text: announcement, posted_date: '2026-10-20' });
   respond({ ok: true, status: 200, json: async () => draft });
   await pending;
-  assert.equal(elements['draft-fields'].children.length, 7);
-  for (const key of ['title', 'description', 'date', 'time', 'kind', 'location', 'sig']) {
+  assert.equal(elements['draft-fields'].children.length, 9);
+  assert.match(elements['draft-fields'].textContent, /SWITCH, 8bit/);
+  assert.match(elements['draft-fields'].textContent, /Lab — https:\/\/lab.example.*Source: hosted by Lab/);
+  assert.match(elements['draft-fields'].textContent, /Outside host 2ClubSource: with Club/);
+  for (const key of ['title', 'description', 'date', 'time', 'kind', 'location']) {
     assert.ok(elements['draft-fields'].textContent.includes(draft[key]));
   }
   for (const field of elements['draft-fields'].children) {

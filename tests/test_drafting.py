@@ -33,7 +33,8 @@ def test_merges_missing_flags_without_mutating_extracted_fields(
         date=supplied_date,
         time=supplied_time,
         location="POST 318",
-        sig="",
+        sigs=[],
+        outside_hosts=[],
         kind="Networking",
         missing_fields=model_flags,
         uncertain_fields=["date", "kind"],
@@ -43,7 +44,7 @@ def test_merges_missing_flags_without_mutating_extracted_fields(
             date="This Thursday",
             time="5-7pm",
             location="POST 318",
-            sig="",
+            sigs="",
             kind="Resume Review Day!",
         ),
     )
@@ -75,7 +76,7 @@ def test_retrospective_stays_empty_with_missing_date_and_time() -> None:
         posted_date="2026-10-20",
     )
     empty_quotes = SourceQuotes(
-        title="", description="", date="", time="", location="", sig="", kind=""
+        title="", description="", date="", time="", location="", sigs="", kind=""
     )
     original = DraftResponse(
         title="",
@@ -83,7 +84,8 @@ def test_retrospective_stays_empty_with_missing_date_and_time() -> None:
         date="",
         time="",
         location="",
-        sig="",
+        sigs=[],
+        outside_hosts=[],
         kind="",
         missing_fields=[],
         uncertain_fields=[],
@@ -101,12 +103,13 @@ def test_retrospective_stays_empty_with_missing_date_and_time() -> None:
         "date": "",
         "time": "",
         "location": "",
-        "sig": "",
+        "sigs": [],
+        "outside_hosts": [],
         "kind": "",
         "missing_fields": ["date", "time"],
         "uncertain_fields": [],
         "source_quotes": {
             "title": "", "description": "", "date": "", "time": "",
-            "location": "", "sig": "", "kind": "",
+            "location": "", "sigs": "", "kind": "",
         },
     }

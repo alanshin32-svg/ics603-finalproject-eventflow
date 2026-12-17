@@ -3,7 +3,7 @@
 import re
 from datetime import date
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 
 class DraftRequest(BaseModel):
@@ -32,8 +32,22 @@ class SourceQuotes(BaseModel):
     date: str
     time: str
     location: str
-    sig: str
+    sigs: str
     kind: str
+
+
+class OutsideHost(BaseModel):
+    name: str = Field(pattern=r"\S")
+    url: str | None = None
+    source_quote: str
+    sort_order: int | None = None
+
+    @field_validator("url", mode="before")
+    @classmethod
+    def empty_url_is_absent(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip() or None
+        return value
 
 
 class DraftResponse(BaseModel):
@@ -42,8 +56,28 @@ class DraftResponse(BaseModel):
     date: str
     time: str
     location: str
-    sig: str
+    sigs: list[str]
+    outside_hosts: list[OutsideHost]
     kind: str
     missing_fields: list[str]
     uncertain_fields: list[str]
     source_quotes: SourceQuotes
+
+    @field_validator("sigs")
+    @classmethod
+    def distinct_sigs(cls, names: list[str]) -> list[str]:
+        unique: dict[str, str] = {}
+        for name in names:
+            if name.strip():
+                unique.setdefault(name.strip().casefold(), name.strip())
+        return list(unique.values())
+
+    @field_validator("outside_hosts")
+    @classmethod
+    def order_hosts(cls, hosts: list[OutsideHost]) -> list[OutsideHost]:
+        for position, host in enumerate(hosts, 1):
+            if host.sort_order is None:
+                host.sort_order = position
+        if len({host.sort_order for host in hosts}) != len(hosts):
+            raise ValueError("Outside host positions must be distinct.")
+        return sorted(hosts, key=lambda host: host.sort_order or 0)

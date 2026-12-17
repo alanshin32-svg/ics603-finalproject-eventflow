@@ -31,9 +31,10 @@ def payload() -> dict[str, object]:
         "date": "2026-11-03",
         "time": "18:00",
         "location": "",
-        "sig": "",
+        "sigs": [],
+        "outside_hosts": [],
         "kind": "Workshop",
-        "missing_fields": ["location", "sig"],
+        "missing_fields": ["location"],
         "uncertain_fields": [],
         "source_quotes": {
             "title": "Intro to Git",
@@ -41,7 +42,7 @@ def payload() -> dict[str, object]:
             "date": "Nov 3",
             "time": "6 PM",
             "location": "",
-            "sig": "",
+            "sigs": "",
             "kind": "workshop",
         },
     }
@@ -53,6 +54,24 @@ def request_data() -> DraftRequest:
         announcement_text="Intro to Git workshop, Nov 3 at 6 PM.",
         posted_date="2026-10-20",
     )
+
+
+def test_ordered_hosts_and_distinct_sigs(payload: dict[str, object]) -> None:
+    payload["sigs"] = ["8bit", "SWITCH", " 8BIT "]
+    payload["outside_hosts"] = [
+        {"name": "Lab", "url": " ", "sort_order": 2, "source_quote": "Lab"},
+        {"name": "Club", "sort_order": 1, "source_quote": "Club"},
+    ]
+    draft = agent.DraftResponse.model_validate(payload)
+    assert draft.sigs == ["8bit", "SWITCH"]
+    assert [host.name for host in draft.outside_hosts] == ["Club", "Lab"]
+    assert all(host.url is None for host in draft.outside_hosts)
+
+
+def test_outside_host_requires_name(payload: dict[str, object]) -> None:
+    payload["outside_hosts"] = [{"name": "   ", "source_quote": "Club"}]
+    with pytest.raises(ValidationError):
+        agent.DraftResponse.model_validate(payload)
 
 
 def test_extract_returns_typed_output_and_submits_actual_input(
