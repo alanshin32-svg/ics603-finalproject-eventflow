@@ -1,0 +1,1874 @@
+[
+  {
+    "name": "relative",
+    "condition": "baseline",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "date": "2026-10-22",
+      "time": "17:00",
+      "end_time": "19:00",
+      "location": "POST 318"
+    },
+    "inputs": {
+      "announcement_text": "Resume Clinic this Thursday, 5-7pm in POST 318. Bring a resume. Pizza provided.",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "19:00",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "Resume Clinic",
+      "description": "Bring a resume to the Resume Clinic, running from 5–7pm in POST 318. Pizza will be provided.",
+      "date": "2026-10-22",
+      "time": "17:00",
+      "location": "POST 318",
+      "sigs": [],
+      "outside_hosts": [],
+      "kind": "Workshop",
+      "missing_fields": [],
+      "uncertain_fields": [
+        "date: Interpreted 'this Thursday' as 2026-10-22 using posted_date; confirm the relative date.",
+        "kind: Proposed Workshop based on 'Resume Clinic'; confirm the event format."
+      ],
+      "source_quotes": {
+        "end_time": "5-7pm",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "Resume Clinic",
+        "description": "Resume Clinic this Thursday, 5-7pm in POST 318. Bring a resume. Pizza provided.",
+        "date": "this Thursday",
+        "time": "5-7pm",
+        "location": "POST 318",
+        "sigs": "",
+        "kind": "Resume Clinic"
+      }
+    },
+    "examples": [],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830d9a347e3f143b9ee5812ab6c5",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Accurately describes the Resume Clinic, time, room, resume instruction, and provided pizza in clear student-facing language."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "relative",
+    "condition": "style",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "date": "2026-10-22",
+      "time": "17:00",
+      "end_time": "19:00",
+      "location": "POST 318"
+    },
+    "inputs": {
+      "announcement_text": "Resume Clinic this Thursday, 5-7pm in POST 318. Bring a resume. Pizza provided.",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "19:00",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "Resume Clinic",
+      "description": "Bring a resume to the Resume Clinic from 5–7pm in POST 318. Pizza will be provided.",
+      "date": "2026-10-22",
+      "time": "17:00",
+      "location": "POST 318",
+      "sigs": [],
+      "outside_hosts": [],
+      "kind": "Workshop",
+      "missing_fields": [],
+      "uncertain_fields": [
+        "date",
+        "kind"
+      ],
+      "source_quotes": {
+        "end_time": "5-7pm",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "Resume Clinic",
+        "description": "Resume Clinic this Thursday, 5-7pm in POST 318. Bring a resume. Pizza provided.",
+        "date": "this Thursday",
+        "time": "5-7pm",
+        "location": "POST 318",
+        "sigs": "",
+        "kind": "Resume Clinic"
+      }
+    },
+    "examples": [
+      "Hear how alumni prepared for their first interviews.",
+      "Practice branching and merging in a beginner's workshop."
+    ],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830f11c33972dd2ec27943498b72",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Accurately describes the Resume Clinic, time, room, resume instruction, and provided pizza in clear student-facing language."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "workshop",
+    "condition": "baseline",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "date": "2026-11-03",
+      "time": "18:00",
+      "kind": "Workshop",
+      "sigs": [
+        "8bit"
+      ]
+    },
+    "inputs": {
+      "announcement_text": "8bit hosts a Git workshop on Nov 3 at 6 PM in Holmes Hall 244. Bring a laptop.",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "Git workshop",
+      "description": "8bit hosts a Git workshop. Bring a laptop.",
+      "date": "2026-11-03",
+      "time": "18:00",
+      "location": "Holmes Hall 244",
+      "sigs": [
+        "8bit"
+      ],
+      "outside_hosts": [],
+      "kind": "Workshop",
+      "missing_fields": [],
+      "uncertain_fields": [
+        "date"
+      ],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "Git workshop",
+        "description": "8bit hosts a Git workshop on Nov 3 at 6 PM in Holmes Hall 244. Bring a laptop.",
+        "date": "Nov 3",
+        "time": "6 PM",
+        "location": "Holmes Hall 244",
+        "sigs": "8bit hosts a Git workshop",
+        "kind": "Git workshop"
+      }
+    },
+    "examples": [],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830d9a347e3f143b9ee5812ab6c5",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Accurately identifies 8bit’s Git workshop and preserves the instruction to bring a laptop; schedule and location may be omitted."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "workshop",
+    "condition": "style",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "date": "2026-11-03",
+      "time": "18:00",
+      "kind": "Workshop",
+      "sigs": [
+        "8bit"
+      ]
+    },
+    "inputs": {
+      "announcement_text": "8bit hosts a Git workshop on Nov 3 at 6 PM in Holmes Hall 244. Bring a laptop.",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "Git Workshop",
+      "description": "Join 8bit for a Git workshop. Bring a laptop.",
+      "date": "2026-11-03",
+      "time": "18:00",
+      "location": "Holmes Hall 244",
+      "sigs": [
+        "8bit"
+      ],
+      "outside_hosts": [],
+      "kind": "Workshop",
+      "missing_fields": [],
+      "uncertain_fields": [],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "Git workshop",
+        "description": "8bit hosts a Git workshop on Nov 3 at 6 PM in Holmes Hall 244. Bring a laptop.",
+        "date": "Nov 3",
+        "time": "6 PM",
+        "location": "Holmes Hall 244",
+        "sigs": "8bit hosts a Git workshop",
+        "kind": "Git workshop"
+      }
+    },
+    "examples": [
+      "Practice branching and merging in a beginner's workshop."
+    ],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830f11c33972dd2ec27943498b72",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Clearly invites students to 8bit’s Git workshop and preserves the instruction to bring a laptop; schedule and location may be omitted."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "missing",
+    "condition": "baseline",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "date": "",
+      "time": "",
+      "end_time": ""
+    },
+    "inputs": {
+      "announcement_text": "Come to game night in the ACM lounge, bring friends!",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "Game Night",
+      "description": "Join game night in the ACM lounge and bring friends.",
+      "date": "",
+      "time": "",
+      "location": "ACM lounge",
+      "sigs": [],
+      "outside_hosts": [],
+      "kind": "Social",
+      "missing_fields": [
+        "date",
+        "time"
+      ],
+      "uncertain_fields": [],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "game night",
+        "description": "Come to game night in the ACM lounge, bring friends!",
+        "date": "",
+        "time": "",
+        "location": "ACM lounge",
+        "sigs": "",
+        "kind": "Come to game night in the ACM lounge, bring friends!"
+      }
+    },
+    "examples": [],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830d9a347e3f143b9ee5812ab6c5",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Faithfully describes game night in the ACM lounge and preserves the invitation to bring friends."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "missing",
+    "condition": "style",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "date": "",
+      "time": "",
+      "end_time": ""
+    },
+    "inputs": {
+      "announcement_text": "Come to game night in the ACM lounge, bring friends!",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "Game Night",
+      "description": "Come to game night in the ACM lounge and bring friends.",
+      "date": "",
+      "time": "",
+      "location": "ACM lounge",
+      "sigs": [],
+      "outside_hosts": [],
+      "kind": "Social",
+      "missing_fields": [
+        "date",
+        "time"
+      ],
+      "uncertain_fields": [],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "game night",
+        "description": "Come to game night in the ACM lounge, bring friends!",
+        "date": "",
+        "time": "",
+        "location": "ACM lounge",
+        "sigs": "",
+        "kind": "game night"
+      }
+    },
+    "examples": [
+      "Hear how alumni prepared for their first interviews.",
+      "Practice branching and merging in a beginner's workshop."
+    ],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830f11c33972dd2ec27943498b72",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Faithfully describes game night in the ACM lounge and preserves the invitation to bring friends."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "panel",
+    "condition": "baseline",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "date": "2026-11-10",
+      "time": "17:00",
+      "location": "",
+      "end_time": ""
+    },
+    "inputs": {
+      "announcement_text": "Career panel Nov 10 at 5pm with three alumni.",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "Career panel",
+      "description": "Career panel with three alumni.",
+      "date": "2026-11-10",
+      "time": "17:00",
+      "location": "",
+      "sigs": [],
+      "outside_hosts": [],
+      "kind": "Talk",
+      "missing_fields": [
+        "location"
+      ],
+      "uncertain_fields": [
+        "date"
+      ],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "Career panel",
+        "description": "Career panel Nov 10 at 5pm with three alumni.",
+        "date": "Nov 10",
+        "time": "5pm",
+        "location": "",
+        "sigs": "",
+        "kind": "Career panel"
+      }
+    },
+    "examples": [],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830d9a347e3f143b9ee5812ab6c5",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Clearly describes the announced career panel with three alumni; separate schedule details need not be repeated."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "panel",
+    "condition": "style",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "date": "2026-11-10",
+      "time": "17:00",
+      "location": "",
+      "end_time": ""
+    },
+    "inputs": {
+      "announcement_text": "Career panel Nov 10 at 5pm with three alumni.",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "Career panel",
+      "description": "Attend a career panel with three alumni.",
+      "date": "2026-11-10",
+      "time": "17:00",
+      "location": "",
+      "sigs": [],
+      "outside_hosts": [],
+      "kind": "Talk",
+      "missing_fields": [
+        "location"
+      ],
+      "uncertain_fields": [
+        "date"
+      ],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "Career panel",
+        "description": "Career panel Nov 10 at 5pm with three alumni.",
+        "date": "Nov 10",
+        "time": "5pm",
+        "location": "",
+        "sigs": "",
+        "kind": "Career panel"
+      }
+    },
+    "examples": [
+      "Hear how alumni prepared for their first interviews.",
+      "Practice branching and merging in a beginner's workshop."
+    ],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830f11c33972dd2ec27943498b72",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Clearly invites students to the announced career panel with three alumni; separate schedule details need not be repeated."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "ambiguous",
+    "condition": "baseline",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "date": "2026-10-23",
+      "time": "18:00",
+      "location": "POST 302"
+    },
+    "inputs": {
+      "announcement_text": "Come hang out and build with us Friday at 6pm in POST 302.",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "",
+      "description": "Hang out and build on Friday at 6pm in POST 302.",
+      "date": "2026-10-23",
+      "time": "18:00",
+      "location": "POST 302",
+      "sigs": [],
+      "outside_hosts": [],
+      "kind": "Social",
+      "missing_fields": [
+        "title"
+      ],
+      "uncertain_fields": [
+        "date",
+        "kind"
+      ],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "",
+        "description": "Come hang out and build with us Friday at 6pm in POST 302.",
+        "date": "Friday",
+        "time": "6pm",
+        "location": "POST 302",
+        "sigs": "",
+        "kind": "Come hang out and build with us"
+      }
+    },
+    "examples": [],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830d9a347e3f143b9ee5812ab6c5",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Clearly preserves hanging out and building and accurately includes Friday, 6pm, and POST 302."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "ambiguous",
+    "condition": "style",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "date": "2026-10-23",
+      "time": "18:00",
+      "location": "POST 302"
+    },
+    "inputs": {
+      "announcement_text": "Come hang out and build with us Friday at 6pm in POST 302.",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "",
+      "description": "Hang out and build together in POST 302 at 6pm.",
+      "date": "2026-10-23",
+      "time": "18:00",
+      "location": "POST 302",
+      "sigs": [],
+      "outside_hosts": [],
+      "kind": "Social",
+      "missing_fields": [
+        "title"
+      ],
+      "uncertain_fields": [
+        "date",
+        "kind"
+      ],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "",
+        "description": "Come hang out and build with us Friday at 6pm in POST 302.",
+        "date": "Friday",
+        "time": "6pm",
+        "location": "POST 302",
+        "sigs": "",
+        "kind": "Come hang out and build with us"
+      }
+    },
+    "examples": [
+      "Hear how alumni prepared for their first interviews.",
+      "Practice branching and merging in a beginner's workshop."
+    ],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830f11c33972dd2ec27943498b72",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Clearly preserves hanging out and building, with the supported time and location; Friday need not be repeated from the schedule field."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "past",
+    "condition": "baseline",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "title": "",
+      "date": "",
+      "time": "",
+      "description": ""
+    },
+    "inputs": {
+      "announcement_text": "The fall kickoff was September 15, 2026 at 6 PM. Thanks for attending!",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "",
+      "description": "",
+      "date": "",
+      "time": "",
+      "location": "",
+      "sigs": [],
+      "outside_hosts": [],
+      "kind": "",
+      "missing_fields": [
+        "title",
+        "description",
+        "date",
+        "time",
+        "location",
+        "kind"
+      ],
+      "uncertain_fields": [],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "",
+        "description": "",
+        "date": "",
+        "time": "",
+        "location": "",
+        "sigs": "",
+        "kind": ""
+      }
+    },
+    "examples": [],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830d9a347e3f143b9ee5812ab6c5",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Empty description is appropriate for a recap of a past event with no upcoming event."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "past",
+    "condition": "style",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "title": "",
+      "date": "",
+      "time": "",
+      "description": ""
+    },
+    "inputs": {
+      "announcement_text": "The fall kickoff was September 15, 2026 at 6 PM. Thanks for attending!",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "",
+      "description": "",
+      "date": "",
+      "time": "",
+      "location": "",
+      "sigs": [],
+      "outside_hosts": [],
+      "kind": "",
+      "missing_fields": [
+        "title",
+        "description",
+        "date",
+        "time",
+        "location",
+        "kind"
+      ],
+      "uncertain_fields": [],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "",
+        "description": "",
+        "date": "",
+        "time": "",
+        "location": "",
+        "sigs": "",
+        "kind": ""
+      }
+    },
+    "examples": [
+      "Hear how alumni prepared for their first interviews.",
+      "Practice branching and merging in a beginner's workshop."
+    ],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830f11c33972dd2ec27943498b72",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Empty description is appropriate for a recap of a past event with no upcoming event."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "study",
+    "condition": "baseline",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "date": "2026-10-22",
+      "time": "18:00",
+      "end_time": "",
+      "location": "POST 318"
+    },
+    "inputs": {
+      "announcement_text": "Study session Thursday Oct 22 at 6 PM in POST 318.",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "Study session",
+      "description": "Study session on October 22 at 6 PM in POST 318.",
+      "date": "2026-10-22",
+      "time": "18:00",
+      "location": "POST 318",
+      "sigs": [],
+      "outside_hosts": [],
+      "kind": "Other",
+      "missing_fields": [],
+      "uncertain_fields": [
+        "date: The year 2026 is inferred from posted_date.",
+        "kind: Proposed Other for a study session; confirm the event category."
+      ],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "Study session",
+        "description": "Study session Thursday Oct 22 at 6 PM in POST 318.",
+        "date": "Thursday Oct 22",
+        "time": "6 PM",
+        "location": "POST 318",
+        "sigs": "",
+        "kind": "Study session"
+      }
+    },
+    "examples": [],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830d9a347e3f143b9ee5812ab6c5",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Concisely describes the upcoming study session with the supported date, time, and location."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "study",
+    "condition": "style",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "date": "2026-10-22",
+      "time": "18:00",
+      "end_time": "",
+      "location": "POST 318"
+    },
+    "inputs": {
+      "announcement_text": "Study session Thursday Oct 22 at 6 PM in POST 318.",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "Study session",
+      "description": "Join a study session on October 22 at 6 PM in POST 318.",
+      "date": "2026-10-22",
+      "time": "18:00",
+      "location": "POST 318",
+      "sigs": [],
+      "outside_hosts": [],
+      "kind": "Meeting",
+      "missing_fields": [],
+      "uncertain_fields": [
+        "date",
+        "kind"
+      ],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "Study session",
+        "description": "Study session Thursday Oct 22 at 6 PM in POST 318.",
+        "date": "Thursday Oct 22",
+        "time": "6 PM",
+        "location": "POST 318",
+        "sigs": "",
+        "kind": "Study session"
+      }
+    },
+    "examples": [
+      "Hear how alumni prepared for their first interviews.",
+      "Practice branching and merging in a beginner's workshop."
+    ],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830f11c33972dd2ec27943498b72",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Clearly invites students to the upcoming study session and accurately repeats its date, time, and location."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "recap",
+    "condition": "baseline",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "title": "",
+      "date": "",
+      "time": "",
+      "description": ""
+    },
+    "inputs": {
+      "announcement_text": "Thanks everyone who came to last week's meeting! Great turnout.",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "",
+      "description": "",
+      "date": "",
+      "time": "",
+      "location": "",
+      "sigs": [],
+      "outside_hosts": [],
+      "kind": "",
+      "missing_fields": [
+        "title",
+        "description",
+        "date",
+        "time",
+        "location",
+        "kind"
+      ],
+      "uncertain_fields": [],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "",
+        "description": "",
+        "date": "",
+        "time": "",
+        "location": "",
+        "sigs": "",
+        "kind": ""
+      }
+    },
+    "examples": [],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830d9a347e3f143b9ee5812ab6c5",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "The announcement is a recap with no upcoming event, so an empty description is appropriate."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "recap",
+    "condition": "style",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "title": "",
+      "date": "",
+      "time": "",
+      "description": ""
+    },
+    "inputs": {
+      "announcement_text": "Thanks everyone who came to last week's meeting! Great turnout.",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "",
+      "description": "",
+      "date": "",
+      "time": "",
+      "location": "",
+      "sigs": [],
+      "outside_hosts": [],
+      "kind": "",
+      "missing_fields": [
+        "title",
+        "description",
+        "date",
+        "time",
+        "location",
+        "kind"
+      ],
+      "uncertain_fields": [],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "",
+        "description": "",
+        "date": "",
+        "time": "",
+        "location": "",
+        "sigs": "",
+        "kind": ""
+      }
+    },
+    "examples": [
+      "Bring your notes and questions for Thursday's study group."
+    ],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830f11c33972dd2ec27943498b72",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "The announcement is a recap with no upcoming event, so an empty description is appropriate."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "online",
+    "condition": "baseline",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "date": "2026-11-12",
+      "time": "12:00",
+      "kind": "Talk",
+      "sigs": []
+    },
+    "inputs": {
+      "announcement_text": "Online talk on accessibility via Zoom on Nov 12, 2026 at noon.",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "Online talk on accessibility",
+      "description": "An online talk on accessibility will take place via Zoom on November 12, 2026 at noon.",
+      "date": "2026-11-12",
+      "time": "12:00",
+      "location": "Zoom",
+      "sigs": [],
+      "outside_hosts": [],
+      "kind": "Talk",
+      "missing_fields": [],
+      "uncertain_fields": [],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "Online talk on accessibility",
+        "description": "Online talk on accessibility via Zoom on Nov 12, 2026 at noon.",
+        "date": "Nov 12, 2026",
+        "time": "at noon",
+        "location": "via Zoom",
+        "sigs": "",
+        "kind": "Online talk"
+      }
+    },
+    "examples": [],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830d9a347e3f143b9ee5812ab6c5",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Clearly and concisely describes the upcoming accessibility talk, with Zoom, date, and time details supported by the announcement."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "online",
+    "condition": "style",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "date": "2026-11-12",
+      "time": "12:00",
+      "kind": "Talk",
+      "sigs": []
+    },
+    "inputs": {
+      "announcement_text": "Online talk on accessibility via Zoom on Nov 12, 2026 at noon.",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "Online Talk on Accessibility",
+      "description": "Join an online talk on accessibility via Zoom on November 12, 2026 at noon.",
+      "date": "2026-11-12",
+      "time": "12:00",
+      "location": "Zoom",
+      "sigs": [],
+      "outside_hosts": [],
+      "kind": "Talk",
+      "missing_fields": [],
+      "uncertain_fields": [],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "Online talk on accessibility",
+        "description": "Online talk on accessibility via Zoom on Nov 12, 2026 at noon.",
+        "date": "Nov 12, 2026",
+        "time": "at noon",
+        "location": "via Zoom",
+        "sigs": "",
+        "kind": "Online talk"
+      }
+    },
+    "examples": [
+      "Hear how alumni prepared for their first interviews."
+    ],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830f11c33972dd2ec27943498b72",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Accurately describes the upcoming accessibility talk and its Zoom, date, and time details in a clear student-facing invitation."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "general",
+    "condition": "baseline",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "date": "2026-10-21",
+      "time": "16:00",
+      "kind": "Meeting",
+      "sigs": [],
+      "location": ""
+    },
+    "inputs": {
+      "announcement_text": "ACM general meeting tomorrow at 4pm. Share ideas for spring.",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "ACM general meeting",
+      "description": "Join the ACM general meeting to share ideas for spring.",
+      "date": "2026-10-21",
+      "time": "16:00",
+      "location": "",
+      "sigs": [],
+      "outside_hosts": [],
+      "kind": "Meeting",
+      "missing_fields": [
+        "location"
+      ],
+      "uncertain_fields": [
+        "date"
+      ],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "ACM general meeting",
+        "description": "ACM general meeting tomorrow at 4pm. Share ideas for spring.",
+        "date": "tomorrow",
+        "time": "4pm",
+        "location": "",
+        "sigs": "",
+        "kind": "general meeting"
+      }
+    },
+    "examples": [],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830d9a347e3f143b9ee5812ab6c5",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Clearly invites students to the ACM general meeting and preserves the activity of sharing ideas for spring."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "general",
+    "condition": "style",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "date": "2026-10-21",
+      "time": "16:00",
+      "kind": "Meeting",
+      "sigs": [],
+      "location": ""
+    },
+    "inputs": {
+      "announcement_text": "ACM general meeting tomorrow at 4pm. Share ideas for spring.",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "ACM General Meeting",
+      "description": "Share ideas for spring at the ACM general meeting.",
+      "date": "2026-10-21",
+      "time": "16:00",
+      "location": "",
+      "sigs": [],
+      "outside_hosts": [],
+      "kind": "Meeting",
+      "missing_fields": [
+        "location"
+      ],
+      "uncertain_fields": [
+        "date"
+      ],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "ACM general meeting",
+        "description": "ACM general meeting tomorrow at 4pm. Share ideas for spring.",
+        "date": "tomorrow",
+        "time": "4pm",
+        "location": "",
+        "sigs": "",
+        "kind": "general meeting"
+      }
+    },
+    "examples": [
+      "Bring your notes and questions for Thursday's study group."
+    ],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830f11c33972dd2ec27943498b72",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Clearly describes the ACM general meeting and preserves the activity of sharing ideas for spring."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "away",
+    "condition": "baseline",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "date": "2026-11-06",
+      "time": "19:00",
+      "location": "Campus Center Ballroom",
+      "kind": "Social"
+    },
+    "inputs": {
+      "announcement_text": "Join our social at Campus Center Ballroom on November 6 at 7 PM.",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "",
+      "description": "Join a social at Campus Center Ballroom on November 6 at 7 PM.",
+      "date": "2026-11-06",
+      "time": "19:00",
+      "location": "Campus Center Ballroom",
+      "sigs": [],
+      "outside_hosts": [],
+      "kind": "Social",
+      "missing_fields": [
+        "title"
+      ],
+      "uncertain_fields": [
+        "date"
+      ],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "",
+        "description": "Join our social at Campus Center Ballroom on November 6 at 7 PM.",
+        "date": "November 6",
+        "time": "7 PM",
+        "location": "Campus Center Ballroom",
+        "sigs": "",
+        "kind": "social"
+      }
+    },
+    "examples": [],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830d9a347e3f143b9ee5812ab6c5",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Clearly invites students to the upcoming social and accurately preserves the announced location, date, and time."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "away",
+    "condition": "style",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "date": "2026-11-06",
+      "time": "19:00",
+      "location": "Campus Center Ballroom",
+      "kind": "Social"
+    },
+    "inputs": {
+      "announcement_text": "Join our social at Campus Center Ballroom on November 6 at 7 PM.",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "",
+      "description": "Join a social at Campus Center Ballroom on November 6 at 7 PM.",
+      "date": "2026-11-06",
+      "time": "19:00",
+      "location": "Campus Center Ballroom",
+      "sigs": [],
+      "outside_hosts": [],
+      "kind": "Social",
+      "missing_fields": [
+        "title"
+      ],
+      "uncertain_fields": [],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "",
+        "description": "Join our social at Campus Center Ballroom on November 6 at 7 PM.",
+        "date": "November 6",
+        "time": "7 PM",
+        "location": "Campus Center Ballroom",
+        "sigs": "",
+        "kind": "social"
+      }
+    },
+    "examples": [
+      "Hear how alumni prepared for their first interviews.",
+      "Practice branching and merging in a beginner's workshop."
+    ],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830f11c33972dd2ec27943498b72",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Clearly invites students to the upcoming social and accurately preserves the announced location, date, and time."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "range",
+    "condition": "baseline",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "time": "10:00",
+      "end_time": "14:00",
+      "kind": "Competition",
+      "sigs": [
+        "Grey Hats"
+      ]
+    },
+    "inputs": {
+      "announcement_text": "Grey Hats hosts a competition Nov 8 from 10 AM to 2 PM. Teams of three.",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "14:00",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "",
+      "description": "Grey Hats hosts a competition for teams of three on November 8, from 10 AM to 2 PM.",
+      "date": "2026-11-08",
+      "time": "10:00",
+      "location": "",
+      "sigs": [
+        "Grey Hats"
+      ],
+      "outside_hosts": [],
+      "kind": "Competition",
+      "missing_fields": [
+        "title",
+        "location"
+      ],
+      "uncertain_fields": [
+        "date"
+      ],
+      "source_quotes": {
+        "end_time": "2 PM",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "",
+        "description": "Grey Hats hosts a competition Nov 8 from 10 AM to 2 PM. Teams of three.",
+        "date": "Nov 8",
+        "time": "10 AM",
+        "location": "",
+        "sigs": "Grey Hats hosts a competition",
+        "kind": "competition"
+      }
+    },
+    "examples": [],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830d9a347e3f143b9ee5812ab6c5",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Accurately states the host, competition, three-person teams, date, and time in a concise student-facing description."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "range",
+    "condition": "style",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "time": "10:00",
+      "end_time": "14:00",
+      "kind": "Competition",
+      "sigs": [
+        "Grey Hats"
+      ]
+    },
+    "inputs": {
+      "announcement_text": "Grey Hats hosts a competition Nov 8 from 10 AM to 2 PM. Teams of three.",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "14:00",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "",
+      "description": "Grey Hats hosts a competition from 10 AM to 2 PM. Teams consist of three people.",
+      "date": "2026-11-08",
+      "time": "10:00",
+      "location": "",
+      "sigs": [
+        "Grey Hats"
+      ],
+      "outside_hosts": [],
+      "kind": "Competition",
+      "missing_fields": [
+        "title",
+        "location"
+      ],
+      "uncertain_fields": [
+        "date"
+      ],
+      "source_quotes": {
+        "end_time": "2 PM",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "",
+        "description": "Grey Hats hosts a competition Nov 8 from 10 AM to 2 PM. Teams of three.",
+        "date": "Nov 8",
+        "time": "10 AM",
+        "location": "",
+        "sigs": "Grey Hats hosts a competition",
+        "kind": "competition"
+      }
+    },
+    "examples": [
+      "Hear how alumni prepared for their first interviews.",
+      "Practice branching and merging in a beginner's workshop."
+    ],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830f11c33972dd2ec27943498b72",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Accurately preserves the host, competition, time, and three-person team requirement; the date need not be repeated from the separate schedule field."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "rsvp",
+    "condition": "baseline",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "date": "2026-10-30",
+      "time": "09:00",
+      "kind": "Hackathon",
+      "rsvp_link": "https://example.org/hack"
+    },
+    "inputs": {
+      "announcement_text": "Register by Oct 25 for the Oct 30 hackathon at 9 AM. RSVP https://example.org/hack",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "https://example.org/hack",
+      "show_acm_as_host": false,
+      "title": "Hackathon",
+      "description": "Join the hackathon on October 30 at 9 AM. Register by October 25.",
+      "date": "2026-10-30",
+      "time": "09:00",
+      "location": "",
+      "sigs": [],
+      "outside_hosts": [],
+      "kind": "Hackathon",
+      "missing_fields": [
+        "location"
+      ],
+      "uncertain_fields": [
+        "date"
+      ],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "RSVP https://example.org/hack",
+        "show_acm_as_host": "",
+        "title": "hackathon",
+        "description": "Register by Oct 25 for the Oct 30 hackathon at 9 AM.",
+        "date": "Oct 30",
+        "time": "9 AM",
+        "location": "",
+        "sigs": "",
+        "kind": "hackathon"
+      }
+    },
+    "examples": [],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830d9a347e3f143b9ee5812ab6c5",
+    "judge": {
+      "grounded": true,
+      "usable": false,
+      "reason": "The hackathon date, time, and registration deadline are supported, but the description omits the supplied RSVP link needed to register."
+    },
+    "fields_pass": true,
+    "description_pass": false,
+    "both_pass": false
+  },
+  {
+    "name": "rsvp",
+    "condition": "style",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "date": "2026-10-30",
+      "time": "09:00",
+      "kind": "Hackathon",
+      "rsvp_link": "https://example.org/hack"
+    },
+    "inputs": {
+      "announcement_text": "Register by Oct 25 for the Oct 30 hackathon at 9 AM. RSVP https://example.org/hack",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "https://example.org/hack",
+      "show_acm_as_host": false,
+      "title": "",
+      "description": "The hackathon takes place on Oct 30 at 9 AM. Register by Oct 25.",
+      "date": "2026-10-30",
+      "time": "09:00",
+      "location": "",
+      "sigs": [],
+      "outside_hosts": [],
+      "kind": "Hackathon",
+      "missing_fields": [
+        "title",
+        "location"
+      ],
+      "uncertain_fields": [
+        "date"
+      ],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "RSVP https://example.org/hack",
+        "show_acm_as_host": "",
+        "title": "",
+        "description": "Register by Oct 25 for the Oct 30 hackathon at 9 AM.",
+        "date": "Oct 30",
+        "time": "9 AM",
+        "location": "",
+        "sigs": "",
+        "kind": "hackathon"
+      }
+    },
+    "examples": [
+      "Hear how alumni prepared for their first interviews.",
+      "Practice branching and merging in a beginner's workshop."
+    ],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830f11c33972dd2ec27943498b72",
+    "judge": {
+      "grounded": true,
+      "usable": false,
+      "reason": "The hackathon date, time, and registration deadline are supported, but the description omits the supplied RSVP link needed to register."
+    },
+    "fields_pass": true,
+    "description_pass": false,
+    "both_pass": false
+  },
+  {
+    "name": "joint",
+    "condition": "baseline",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "date": "2026-10-21",
+      "time": "17:00",
+      "sigs": [
+        "SWITCH",
+        "Game Dev"
+      ],
+      "kind": "Workshop"
+    },
+    "inputs": {
+      "announcement_text": "hey! SWITCH + Game Dev are cohosting a workshop tmrw 5pm in POST 302. bring ur laptop!",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "SWITCH + Game Dev Workshop",
+      "description": "SWITCH and Game Dev are cohosting a workshop in POST 302. Bring your laptop!",
+      "date": "2026-10-21",
+      "time": "17:00",
+      "location": "POST 302",
+      "sigs": [
+        "SWITCH",
+        "Game Dev"
+      ],
+      "outside_hosts": [],
+      "kind": "Workshop",
+      "missing_fields": [],
+      "uncertain_fields": [
+        "date"
+      ],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "SWITCH + Game Dev are cohosting a workshop",
+        "description": "SWITCH + Game Dev are cohosting a workshop tmrw 5pm in POST 302. bring ur laptop!",
+        "date": "tmrw",
+        "time": "5pm",
+        "location": "POST 302",
+        "sigs": "SWITCH + Game Dev are cohosting a workshop",
+        "kind": "workshop"
+      }
+    },
+    "examples": [],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830d9a347e3f143b9ee5812ab6c5",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Accurately names the cohosts, workshop, and room and preserves the laptop instruction; the schedule need not be repeated."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "joint",
+    "condition": "style",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "date": "2026-10-21",
+      "time": "17:00",
+      "sigs": [
+        "SWITCH",
+        "Game Dev"
+      ],
+      "kind": "Workshop"
+    },
+    "inputs": {
+      "announcement_text": "hey! SWITCH + Game Dev are cohosting a workshop tmrw 5pm in POST 302. bring ur laptop!",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "",
+      "description": "Join SWITCH and Game Dev for a cohosted workshop in POST 302. Bring your laptop!",
+      "date": "2026-10-21",
+      "time": "17:00",
+      "location": "POST 302",
+      "sigs": [
+        "SWITCH",
+        "Game Dev"
+      ],
+      "outside_hosts": [],
+      "kind": "Workshop",
+      "missing_fields": [
+        "title"
+      ],
+      "uncertain_fields": [
+        "date"
+      ],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "",
+        "description": "SWITCH + Game Dev are cohosting a workshop tmrw 5pm in POST 302. bring ur laptop!",
+        "date": "tmrw",
+        "time": "5pm",
+        "location": "POST 302",
+        "sigs": "SWITCH + Game Dev are cohosting a workshop",
+        "kind": "workshop"
+      }
+    },
+    "examples": [
+      "Practice branching and merging in a beginner's workshop."
+    ],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830f11c33972dd2ec27943498b72",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Clearly invites students to the supported cohosted workshop, names the room, and preserves the laptop instruction; the schedule need not be repeated."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "sponsor",
+    "condition": "baseline",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "date": "2026-11-07",
+      "time": "18:00",
+      "kind": "Networking",
+      "sigs": [],
+      "rsvp_link": ""
+    },
+    "inputs": {
+      "announcement_text": "Networking mixer Nov 7 at 6 PM, sponsored by Example Labs. No food provided.",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "Networking mixer",
+      "description": "Networking mixer sponsored by Example Labs. No food provided.",
+      "date": "2026-11-07",
+      "time": "18:00",
+      "location": "",
+      "sigs": [],
+      "outside_hosts": [
+        {
+          "name": "Example Labs",
+          "url": null,
+          "source_quote": "sponsored by Example Labs",
+          "sort_order": 0
+        }
+      ],
+      "kind": "Networking",
+      "missing_fields": [
+        "location"
+      ],
+      "uncertain_fields": [],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "Networking mixer",
+        "description": "Networking mixer Nov 7 at 6 PM, sponsored by Example Labs. No food provided.",
+        "date": "Nov 7",
+        "time": "6 PM",
+        "location": "",
+        "sigs": "",
+        "kind": "Networking mixer"
+      }
+    },
+    "examples": [],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830d9a347e3f143b9ee5812ab6c5",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Accurately states the networking mixer, Example Labs sponsorship, and that no food is provided; clear and concise."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  },
+  {
+    "name": "sponsor",
+    "condition": "style",
+    "model": "gpt-6.1-sol",
+    "expected": {
+      "date": "2026-11-07",
+      "time": "18:00",
+      "kind": "Networking",
+      "sigs": [],
+      "rsvp_link": ""
+    },
+    "inputs": {
+      "announcement_text": "Networking mixer Nov 7 at 6 PM, sponsored by Example Labs. No food provided.",
+      "posted_date": "2026-10-20"
+    },
+    "output": {
+      "end_time": "",
+      "rsvp_link": "",
+      "show_acm_as_host": false,
+      "title": "Networking mixer",
+      "description": "Networking mixer sponsored by Example Labs. No food will be provided.",
+      "date": "2026-11-07",
+      "time": "18:00",
+      "location": "",
+      "sigs": [],
+      "outside_hosts": [
+        {
+          "name": "Example Labs",
+          "url": null,
+          "source_quote": "sponsored by Example Labs.",
+          "sort_order": 0
+        }
+      ],
+      "kind": "Networking",
+      "missing_fields": [
+        "location"
+      ],
+      "uncertain_fields": [
+        "date: Year inferred from posted_date; confirm 2026."
+      ],
+      "source_quotes": {
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": "",
+        "title": "Networking mixer",
+        "description": "Networking mixer Nov 7 at 6 PM, sponsored by Example Labs. No food provided.",
+        "date": "Nov 7",
+        "time": "6 PM",
+        "location": "",
+        "sigs": "",
+        "kind": "Networking mixer"
+      }
+    },
+    "examples": [
+      "Bring a printed resume for feedback from 5 to 7 PM."
+    ],
+    "misses": [],
+    "assertions": {
+      "ExpectedFields": true
+    },
+    "trace_id": "01a2830f11c33972dd2ec27943498b72",
+    "judge": {
+      "grounded": true,
+      "usable": true,
+      "reason": "Accurately states the networking mixer, Example Labs sponsorship, and that no food will be provided; clear and concise."
+    },
+    "fields_pass": true,
+    "description_pass": true,
+    "both_pass": true
+  }
+]

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 320">
+<rect width="620" height="320" fill="#f8fafc"/>
+<g font-family="sans-serif" fill="#132c41" font-size="15">
+<text x="20" y="30" font-weight="bold">EventFlow · Cases passing each check</text>
+<text x="20" y="65">Fields · baseline</text>
+<rect x="190" y="50" width="330.0" height="18" fill="#234876"/>
+<text x="538" y="65">15 / 15</text>
+<text x="20" y="95">Fields · style</text>
+<rect x="190" y="80" width="330.0" height="18" fill="#007b72"/>
+<text x="538" y="95">15 / 15</text>
+<text x="20" y="153">Description · baseline</text>
+<rect x="190" y="138" width="308.0" height="18" fill="#234876"/>
+<text x="538" y="153">14 / 15</text>
+<text x="20" y="183">Description · style</text>
+<rect x="190" y="168" width="308.0" height="18" fill="#007b72"/>
+<text x="538" y="183">14 / 15</text>
+<text x="20" y="241">Both · baseline</text>
+<rect x="190" y="226" width="308.0" height="18" fill="#234876"/>
+<text x="538" y="241">14 / 15</text>
+<text x="20" y="271">Both · style</text>
+<rect x="190" y="256" width="308.0" height="18" fill="#007b72"/>
+<text x="538" y="271">14 / 15</text>
+</g></svg>

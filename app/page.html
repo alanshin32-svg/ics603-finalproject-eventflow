@@ -50,6 +50,12 @@ p,.quote,.value,#status,#save-status{overflow-wrap:anywhere;white-space:pre-wrap
 .item:hover{border-color:var(--blue);text-decoration:none}
 .item small{color:#08705c;font-weight:bold}
 .item h2{margin:6px 0}
+#find{padding:20px}
+#find .row{gap:10px}
+#find #search{flex:1 1 260px}
+#find .note{margin:8px 0 0}
+#suggestion{border:none;color:var(--blue);padding:0;text-align:left}
+#search-status{min-height:1.6em}
 details{margin:15px 0}
 summary{cursor:pointer;font-weight:650}
 @media(max-width:620px){.host{grid-template-columns:1fr 1fr}.row{gap:9px}.brand{width:100%}.push{margin-left:0}}
@@ -81,7 +87,18 @@ summary{cursor:pointer;font-weight:650}
 </form>
 </div>
 <div id="library" hidden><p class="tag">ACM Mānoa · Shared library</p><h1>Saved events</h1>
-<input type="search" id="search" placeholder="Filter by title, kind or location" aria-label="Filter saved events"><div id="results"></div></div>
+<form id="find" class="panel">
+<label for="search">What kind of event are you looking for?</label>
+<div class="row">
+<input type="search" id="search" maxlength="300" required placeholder="Describe a topic or enter a keyword">
+<button class="primary" id="semantic">Search by meaning</button>
+<button type="button" id="clear">Clear</button>
+</div>
+<p class="note">Typing filters titles, kinds and locations. Search by meaning sends your phrase to the course gateway to find related events.</p>
+<p class="note">Try <button type="button" id="suggestion">Help preparing for a job interview</button></p>
+</form>
+<p id="search-status" role="status" class="note"></p>
+<div id="results"></div></div>
 <div id="detail" hidden></div>
 </main>
 <script>
@@ -248,17 +265,49 @@ async function library(){
   $('library').hidden=false;
   const list=$('results');list.textContent='Loading events…';
   const events=await read('/api/events');
-  function render(){
+  const search=$('search'), status=$('search-status'), submit=$('semantic');
+  let revision=0;
+  function render(rows){
     list.replaceChildren();
-    for(const event of events){
-      if(![event.title,event.kind,event.location].join(' ').toLowerCase().includes($('search').value.trim().toLowerCase()))continue;
+    for(const event of rows){
       const item=el('a',null,'panel item');item.href='/events/'+event.id;
       item.append(el('small',event.kind),el('h2',event.title),el('span',[event.event_date,event.start_time.slice(0,5)+' HST',event.location].filter(Boolean).join(' · ')));
+      if(event.description)item.append(el('p',event.description,'note'));
       list.append(item);
     }
-    if(!list.children.length)list.textContent='No matching events.';
   }
-  $('search').oninput=render;render();
+  function filter(){
+    revision++;
+    const q=search.value.trim().toLowerCase();
+    const matches=events.filter(e=>[e.title,e.kind,e.location].join(' ').toLowerCase().includes(q));
+    render(matches);
+    status.textContent=q?(matches.length?'Keyword matches: '+matches.length:'No keyword matches. Try Search by meaning.'):'All saved events · '+events.length;
+    submit.disabled=!q;
+  }
+  search.oninput=filter;
+  $('clear').onclick=()=>{search.value='';filter();search.focus()};
+  $('suggestion').onclick=()=>{search.value=$('suggestion').textContent;filter();search.focus()};
+  $('find').onsubmit=async e=>{
+    e.preventDefault();
+    const query=search.value.trim();
+    if(!query||submit.disabled)return;
+    const version=++revision;
+    submit.disabled=true;
+    status.textContent='Looking for related events…';
+    try{
+      const response=await fetch('/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query})});
+      if(!response.ok)throw Error();
+      const rows=await response.json();
+      if(version!==revision)return;
+      render(rows);
+      status.textContent=rows.length?'Closest events for “'+query+'” · best matches first':'No events have been indexed yet.';
+    }catch{
+      if(version===revision)status.textContent='Search by meaning is unavailable. Showing keyword matches. Try again later.';
+    }finally{
+      if(version===revision)submit.disabled=false;
+    }
+  };
+  filter();
 }
 async function detail(){
   const panel=$('detail');panel.hidden=false;panel.textContent='Loading event…';

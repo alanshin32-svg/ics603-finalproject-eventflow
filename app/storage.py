@@ -5,6 +5,7 @@ from typing import Any
 import psycopg
 from psycopg.rows import dict_row
 
+from app import embeddings
 from app.models import Approval
 from app.review import conflicts, decisions, normalized, validate_review
 from db.queries import find_same_day_events
@@ -43,6 +44,14 @@ def approve(conn: psycopg.Connection, data: Approval) -> int:
         warnings = conflicts(find_same_day_events(conn, day, key), start, end)
         if warnings and warnings != data.warnings:
             raise ScheduleWarning(warnings)
+    vector = embeddings.embed(
+        embeddings.event_text(
+            e.title.strip(),
+            e.kind,
+            e.description.strip(),
+            data.request.announcement_text,
+        )
+    )
     announcement = conn.execute(
         "INSERT INTO announcements(original_text,posted_date) VALUES (%s,%s) RETURNING id",
         (data.request.announcement_text, data.request.posted_date),
@@ -51,8 +60,8 @@ def approve(conn: psycopg.Connection, data: Approval) -> int:
     event = conn.execute(
         """
         INSERT INTO events(announcement_id,title,description,event_date,start_time,end_time,
-            location,location_key,room_id,kind_id,rsvp_link,show_acm_as_host)
-        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,(SELECT id FROM rooms WHERE normalized_key=%s),%s,%s,%s)
+            location,location_key,room_id,kind_id,rsvp_link,show_acm_as_host,embedding)
+        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,(SELECT id FROM rooms WHERE normalized_key=%s),%s,%s,%s,%s::vector)
         RETURNING id""",
         (
             announcement[0],
@@ -67,6 +76,7 @@ def approve(conn: psycopg.Connection, data: Approval) -> int:
             kind[0],
             e.rsvp_link or None,
             e.show_acm_as_host,
+            vector,
         ),
     ).fetchone()
     assert event
@@ -93,11 +103,27 @@ def library(conn: psycopg.Connection) -> list[dict[str, Any]]:
             FROM events e JOIN kinds k ON k.id=e.kind_id ORDER BY approved_at DESC,e.id DESC""").fetchall()
 
 
+def nearest_events(
+    conn: psycopg.Connection, vector: list[float]
+) -> list[dict[str, Any]]:
+    """Rank up to five saved events by cosine distance, newest first for ties."""
+    with conn.cursor(row_factory=dict_row) as cur:
+        return cur.execute(
+            """SELECT e.id,title,event_date,start_time,location,k.name AS kind,description
+               FROM events e JOIN kinds k ON k.id=e.kind_id
+               WHERE embedding IS NOT NULL
+               ORDER BY embedding <=> %s::vector, approved_at DESC, e.id DESC LIMIT 5""",
+            (vector,),
+        ).fetchall()
+
+
 def detail(conn: psycopg.Connection, event_id: int) -> dict[str, Any] | None:
     with conn.cursor(row_factory=dict_row) as cur:
         params = (event_id,)
         event = cur.execute(
-            """SELECT e.*,a.original_text,a.posted_date,k.name AS kind FROM events e
+            """SELECT e.id,e.announcement_id,e.title,e.description,e.event_date,e.start_time,
+                      e.end_time,e.location,e.location_key,e.room_id,e.kind_id,e.approved_at,
+                      e.rsvp_link,e.show_acm_as_host,a.original_text,a.posted_date,k.name AS kind FROM events e
             JOIN announcements a ON e.announcement_id=a.id JOIN kinds k ON k.id=e.kind_id
             WHERE e.id=%s""",
             params,

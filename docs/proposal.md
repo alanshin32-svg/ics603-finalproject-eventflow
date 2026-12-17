@@ -23,6 +23,11 @@ blank (general ACM event); Kind Networking (the officer confirms); Description d
 text, including that it runs 5-7 PM, and worded in the style of past ACM event descriptions. “This
 Thursday” is resolved using the posted date, and the officer confirms it.
 Sample input set
+Five additional [synthetic announcements](eventflow_synthetic_announcements.md) support
+manual review of hosting, classification and RSVP extraction. They retain public ACM
+Mānoa and SIG names and campus locations. Event details, outside hosts and URLs are
+fictional. The examples exclude personal information and verbatim Discord messages.
+
 Eight synthetic inputs with the result I expect. Real ACM announcements will replace or join them
 where allowed (see Data source). Expected results assume the SIG list includes SWITCH, ICSpark,
 8bit, Grey Hats, Ballroom Dance, PANDA and Game Dev and use the Kind list defined under Data source and access
@@ -130,9 +135,9 @@ LLM role
 Initial extraction uses the course gateway's gpt-6.1-sol model, selected through
 LLM_MODEL, with Pydantic AI structured output over the Responses API. Model names
 remain configurable rather than hardcoded.
-For the full project, the model reads the announcement text, the posted date, the SIG list,
-the Kind list, and up to two
-past event descriptions as style examples. It returns title, date (ISO, YYYY-MM-DD), start time
+The model reads the announcement text, the posted date, the SIG list and the Kind list.
+Only the evaluation variant adds up to two past descriptions as style examples.
+It returns title, date (ISO, YYYY-MM-DD), start time
 and any stated end time (24-hour HH:MM), location, description (1 to 3 sentences, including
 the end time if mentioned), RSVP link, ACM co-host flag, all hosting SIGs from the reference list, outside hosts in
 announcement order, kind (one value from the list), a list of missing fields, a list of uncertain
@@ -141,14 +146,17 @@ empty and flagged. The slug is not written by the model since it already is writ
 website.
 The initial extraction slice uses the announcement, posted date, and this proposal's Kind
 and SIG lists as prompt reference data; it does not load reference tables or saved
-descriptions. It produces a plain factual description using only the new announcement.
+descriptions. New drafts use a warm, student-to-student invitation grounded in the
+announcement. A specific activity or a short question can open the description.
+Preserve deadlines, attendee instructions and exclusions. Keep the RSVP URL in its
+own field. Never add unsupported perks, requirements or activities.
 Relative dates are proposed using the posted date and flagged for human confirmation.
 A retrospective message with no upcoming event leaves event fields and quotes empty
 rather than inventing an event. The Python date/time absence check runs after extraction.
 Style examples for the description. Limiting the description to facts in the text can make it flat, so
-the prompt includes one or two past saved descriptions as examples of ACM's tone, length, and
-phrasing. In version one these are the most recent saved events of the same kind (or the most recent
-events overall if none exist yet). The prompt tells the model that the examples are for style only: facts
+the experimental prompt includes one or two past saved descriptions as examples of ACM's tone, length, and
+phrasing. The experiment uses the last seed entries matching a kind mentioned in the input,
+falling back to the last two entries overall. The prompt tells the model that the examples are for style only: facts
 (names, dates, times, rooms, food, speakers) must come from the new announcement, and nothing
 from an example may be copied in as a fact. The description's source quote must still come from the
 announcement, and the officer reviews it before saving. Later, once semantic search exists
@@ -218,9 +226,12 @@ shared Saved Events library, see approved fields, original text, source quotes a
 review decisions, and copy individual fields without another model call. The public
 demo uses only synthetic or sanitized public announcements and has no individual accounts.
 Searchable text
-Saved Events supports semantic search using embeddings stored with pgvector in the
-same Neon database. A later migration adds the event embedding. Search includes
-event descriptions and original announcements.
+Saved Events filters titles, kinds and locations as the officer types. Search by meaning
+embeds the submitted phrase with text-embedding-3-small. On approval the same model
+embeds the title, kind, description and original announcement. The optional events.embedding
+column holds 1,536 dimensions in pgvector on Neon. The five nearest indexed events
+are ranked by cosine distance. If embedding fails, approval still saves the event and
+the keyword filter remains available. A maintenance job can index missing events later.
 An officer might search “career events for new
 students” to find similar past events and reuse their wording. Later I will test whether semantic search
 beats keyword search, and whether it picks better style examples for new descriptions than “most
@@ -284,6 +295,13 @@ Technical details I will learn later
 • Whether the ACM site has an API (ask whoever maintains it), and whether the gateway model
 accepts images for a later flyer feature.
 Next investigation
+The first controlled evaluation uses 15 fixed synthetic cases in Pydantic Evals.
+Compare the current draft prompt with a version adding up to two descriptions
+from the sample event library. Use the same model and inputs, check selected
+fields exactly and judge description fidelity and usability. Compare a subset
+with human ratings and check realism against sanitized officer announcements.
+Keep examples out of the public prompt pending evidence of benefit. Use Logfire
+to inspect agent calls with message content disabled.
 Biggest uncertainty: how reliably the model extracts correct fields, especially dates, times, and kind,
 without inventing values. I will run the 8 sample inputs, plus 5 or more real public ACM
 announcements with personal details removed, through the course model and record each field as

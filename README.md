@@ -14,7 +14,8 @@ flowchart LR
     A[Officer browser] --> B[FastAPI on Cloud Run]
     B --> C[Pydantic AI]
     C --> D[Course model gateway]
-    B --> E[(Neon PostgreSQL)]
+    B -->|Event and query embeddings| D
+    B --> E[(Neon PostgreSQL + pgvector)]
     F[Secret Manager] --> B
     G[GitHub Actions] --> H[Cloud Build]
     H --> B
@@ -34,6 +35,19 @@ this repository's main branch and set the repository variable
 `EVENTFLOW_WIF_PROVIDER` to the provider resource name. Until it is set, the
 deploy job stays disabled. Successful pushes to main then deploy the tested
 source to the same service, retaining its runtime settings and URL.
+
+## Search saved events
+
+On [Saved events](https://eventflow-443205028194.us-west1.run.app/events),
+type “learn version control” and compare the keyword filter with **Search by meaning**.
+The latter ranks up to five saved events by cosine distance to the query. Open a
+result to see its original announcement. Each submitted query and new approval
+uses the course gateway's `text-embedding-3-small` model.
+
+After applying migrations and seeding, run `uv run python -m db.backfill` from the
+project root with a maintenance login. This sends only missing events for embedding.
+Rerun after a gateway outage. The Cloud Run login does not need UPDATE permission.
+Use PostgreSQL with the vector extension available for the database tests.
 
 ## Local development
 

@@ -9,3 +9,5 @@ __pycache__/
 .neon
 node_modules/
 gha-creds-*.json
+.logfire/
+evaluations/results/

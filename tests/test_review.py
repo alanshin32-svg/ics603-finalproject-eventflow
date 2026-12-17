@@ -9,7 +9,20 @@ from fastapi.testclient import TestClient
 from app import main
 
 
-def test_review_save_reopen_and_conflict() -> None:
+def test_review_save_reopen_and_conflict(monkeypatch) -> None:
+    seen = []
+
+    def fake_embed(text: str) -> list[float] | None:
+        seen.append(text)
+        if text == "offline":
+            return None
+        return (
+            [1.0, 0.0] + [0.0] * 1534
+            if "Git workshop" in text or text == "learn version control"
+            else [0.0, 1.0] + [0.0] * 1534
+        )
+
+    monkeypatch.setattr("app.embeddings.embed", fake_embed)
     load_dotenv()
     with (
         psycopg.connect(os.environ["DATABASE_URL"]) as conn,
@@ -69,8 +82,12 @@ def test_review_save_reopen_and_conflict() -> None:
                 saved = client.post("/api/events", json=data)
                 assert saved.status_code == 201
                 event_id = saved.json()["id"]
+                assert "Git workshop" in seen[0] and "Git with Lab" in seen[0]
                 data["reviewed"].update(
-                    location="POST" + key, time="18:00", end_time=""
+                    title="Study session",
+                    location="POST" + key,
+                    time="18:00",
+                    end_time="",
                 )
                 warning = client.post("/api/events", json=data)
                 assert warning.status_code == 409
@@ -80,9 +97,34 @@ def test_review_save_reopen_and_conflict() -> None:
                 assert "Confirmed overlap" in overlap.text
                 data["warnings"] = overlap.json()["detail"]
                 assert client.post("/api/events", json=data).status_code == 201
+                monkeypatch.setattr("app.embeddings.embed", lambda text: None)
+                data["reviewed"].update(title="Offline", location="")
+                offline = client.post("/api/events", json=data)
+                assert offline.status_code == 201
+                monkeypatch.setattr("app.embeddings.embed", fake_embed)
             with TestClient(app) as reopened:
                 result = reopened.get(f"/api/events/{event_id}").json()
                 assert result["title"] == "Git workshop"
+                assert "embedding" not in result
+                ranked = reopened.post(
+                    "/api/search", json={"query": "learn version control"}
+                )
+                assert ranked.status_code == 200
+                assert ranked.json()[0]["id"] == event_id
+                assert "embedding" not in ranked.json()[0]
+                assert offline.json()["id"] not in [e["id"] for e in ranked.json()]
+                assert (
+                    reopened.get(f"/api/events/{offline.json()['id']}").json()["title"]
+                    == "Offline"
+                )
+                assert (
+                    reopened.post("/api/search", json={"query": "  "}).status_code
+                    == 422
+                )
+                assert (
+                    reopened.post("/api/search", json={"query": "offline"}).status_code
+                    == 503
+                )
                 assert result["original_text"] == "Git with Lab"
                 assert result["sigs"] == [key]
                 assert result["outside_hosts"][0]["name"] == "Lab"
