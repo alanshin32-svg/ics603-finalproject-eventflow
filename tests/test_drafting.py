@@ -102,6 +102,9 @@ def test_retrospective_stays_empty_with_missing_date_and_time() -> None:
         "description": "",
         "date": "",
         "time": "",
+        "end_time": "",
+        "rsvp_link": "",
+        "show_acm_as_host": False,
         "location": "",
         "sigs": [],
         "outside_hosts": [],
@@ -109,6 +112,7 @@ def test_retrospective_stays_empty_with_missing_date_and_time() -> None:
         "missing_fields": ["date", "time"],
         "uncertain_fields": [],
         "source_quotes": {
+            "end_time": "", "rsvp_link": "", "show_acm_as_host": "",
             "title": "", "description": "", "date": "", "time": "",
             "location": "", "sigs": "", "kind": "",
         },

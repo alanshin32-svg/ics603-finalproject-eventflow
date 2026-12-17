@@ -27,6 +27,9 @@ class DraftRequest(BaseModel):
 
 
 class SourceQuotes(BaseModel):
+    end_time: str = ""
+    rsvp_link: str = ""
+    show_acm_as_host: str = ""
     title: str
     description: str
     date: str
@@ -51,6 +54,9 @@ class OutsideHost(BaseModel):
 
 
 class DraftResponse(BaseModel):
+    end_time: str = ""
+    rsvp_link: str = ""
+    show_acm_as_host: bool = False
     title: str
     description: str
     date: str
@@ -81,3 +87,11 @@ class DraftResponse(BaseModel):
         if len({host.sort_order for host in hosts}) != len(hosts):
             raise ValueError("Outside host positions must be distinct.")
         return sorted(hosts, key=lambda host: host.sort_order or 0)
+
+
+class Approval(BaseModel):
+    request: DraftRequest
+    original: DraftResponse
+    reviewed: DraftResponse
+    confirmed: bool
+    warnings: list[str] = Field(default_factory=list)

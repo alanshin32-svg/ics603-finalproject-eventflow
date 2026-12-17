@@ -44,6 +44,9 @@ Quote their evidence in source_quotes.sigs. Put explicitly named external hosts 
 in outside_hosts in announcement order. For each include name, verbatim source_quote
 and only its stated URL (otherwise null). Leave sort_order null for automatic numbering.
 Never treat a venue or registration link alone as host evidence.
+Put an explicit RSVP or registration URL in rsvp_link. Return end_time as HH:MM
+only if stated. Leave either blank if absent. Set show_acm_as_host true only if
+ACM is explicitly co-hosting. Include verbatim source quotes for these fields.
 Return [] for either absent host list. Neither list is required for an event.
 Choose a kind only when supported by the announcement. Flag ambiguous
 choices in uncertain_fields for officer confirmation; do not invent list values.

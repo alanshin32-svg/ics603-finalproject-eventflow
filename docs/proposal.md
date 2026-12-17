@@ -7,7 +7,7 @@ filled in to match the ACM website's event form.
 Intended user and problem
 The user is an ACM officer who adds events to the ACM website through its admin form. The form
 requires a title slug, image, description, event date and time, and kind, and also has optional
-location, SIGs and outside hosts. Announcements arrive as free text (a message, an email,
+location, RSVP link, SIGs, ACM co-hosting and outside hosts. Announcements arrive as free text (a message, an email,
 a post), so the officer re-types each detail and selects the kind and participating SIGs.
 Some events could be missed, information on events could be wrong, and making a description for
 the event can take a while. Only predetermined “kinds” of events can be selected and sometimes the
@@ -123,12 +123,9 @@ and potential conflicts at the same normalized location (see Human review).
 3 Review, save, and search: the officer approves, edits, or rejects; approved drafts are saved with
 their announcement and shown in the ACM form's field order with copy buttons; past events can
 be searched by meaning.
-The initial extraction slice drafts these fields with source quotes and missing/uncertain
-field lists. Descriptions use plain factual wording without saved examples. The existing
-Python rule reports missing date and time after trimming whitespace and merges these
-flags with the model's flags without duplicates. This identifies absence, not calendar
-correctness. Other checks, saved examples, editing, copying, approval/rejection actions,
-persistence, and search remain later work toward the full-project features above.
+Drafting checks for missing dates and times. During approval the officer can correct
+fields and confirm the classification. The app validates the latest values, checks the
+room schedule before saving and lets officers filter saved events by title, kind or room.
 LLM role
 Initial extraction uses the course gateway's gpt-6.1-sol model, selected through
 LLM_MODEL, with Pydantic AI structured output over the Responses API. Model names
@@ -137,7 +134,7 @@ For the full project, the model reads the announcement text, the posted date, th
 the Kind list, and up to two
 past event descriptions as style examples. It returns title, date (ISO, YYYY-MM-DD), start time
 and any stated end time (24-hour HH:MM), location, description (1 to 3 sentences, including
-the end time if mentioned), all hosting SIGs from the reference list, outside hosts in
+the end time if mentioned), RSVP link, ACM co-host flag, all hosting SIGs from the reference list, outside hosts in
 announcement order, kind (one value from the list), a list of missing fields, a list of uncertain
 fields, and a source quote for each field. It must not invent values: anything absent from the text is left
 empty and flagged. The slug is not written by the model since it already is written by the ACM
@@ -174,7 +171,7 @@ are integer foreign keys. The database records entry, approval and review timest
 | Table | Required columns besides id | Optional columns |
 | --- | --- | --- |
 | `announcements` | `original_text` (text), `posted_date` (date), `entered_at` (`timestamptz`) | None |
-| `events` | `announcement_id`, `title` and `description` (text), `event_date` (date), `start_time` (time), `kind_id`, `approved_at` (`timestamptz`) | `end_time` (time), `location` and `location_key` (text), `room_id` |
+| `events` | `announcement_id`, `title` and `description` (text), `event_date` (date), `start_time` (time), `kind_id`, `show_acm_as_host` (boolean, default false), `approved_at` (`timestamptz`) | `end_time` (time), `location` and `location_key` (text), `room_id`, `rsvp_link` (text) |
 | `kinds` | `name` (text) | None |
 | `sigs` | `name` (text) | None |
 | `event_sigs` | `event_id`, `sig_id` (composite primary key) | None |
@@ -205,7 +202,7 @@ are integer foreign keys. The database records entry, approval and review timest
   with no room reference. Clearing the location clears all three columns.
 - **Reviews.** Each decision belongs to one event. The pair of event and field is unique.
   Allowed fields are `title`, `description`, `event_date`, `start_time`, `end_time`,
-  `location`, `kind`, `sigs` and `outside_hosts`. Review each host list as one field.
+  `location`, `kind`, `sigs`, `outside_hosts`, `rsvp_link` and `show_acm_as_host`. Review each host list as one field.
   Store the original announcement excerpt as evidence and use the linked rows for
   the approved hosts. Record the AI suggestion and its supporting quote when
   available. A field can be `approved`, `edited` or `rejected`. Read the final value from
@@ -233,11 +230,11 @@ Every drafted field is shown with its source quote. The officer approves, edits,
 anything is saved. Relative dates (“this Thursday”), uncertain kinds, and scheduling warnings
 always need confirmation. The original text stays visible. In version one the officer copies the
 approved fields into the ACM site's form themselves.
-In the initial extraction slice, the officer inspects the returned fields, quotes, and
-missing/uncertain flags alongside the original text. The entered announcement and posted
-date stay visible after success or failure. Editing, copying, approval/rejection actions,
-and saving are later work; this slice creates no saved event. Every result still needs
-human review, including proposed relative dates and uncertain kinds.
+The optional RSVP field holds an explicit registration link. Show ACM as a host
+lets the officer include ACM alongside other hosts. When no other hosts are selected,
+the ACM website lists ACM automatically. Officers can reject the entire draft without
+saving anything. Editing resets confirmations. Approved announcements, evidence
+and events are public, so users must remove personal information before drafting.
 Scheduling warnings. Whenever location, date, start or end changes, compare saved events
 on that date with the same nonempty normalized location. If either event ends at or before
 the other starts, there is no warning. Otherwise, two known end times give a confirmed
@@ -251,6 +248,12 @@ highlighted, and the save button disabled until they provide them. What must rem
 event is created, existing events are untouched, and the pasted text stays in the box so they can add
 the details and run it again.
 Three acceptance criteria
+
+Use a future date when replaying the October examples after the events have passed.
+[Approval and reopening (1), invalid fields (2) and overlap confirmation (3)](../tests/test_review.py)
+use isolated records. [Draft checks (2)](../tests/test_drafting.py) cover absent date and time.
+[Room lookup (3)](../tests/test_queries.py) covers matching dates and locations.
+
 1 Given the Kind and SIG lists are loaded and no saved event is at POST 318 on 2026-10-22, when
 the officer pastes sample input 1 and approves the draft, then an event is saved (title Resume
 Review Day, 2026-10-22 17:00–19:00, POST 318, kind Networking as confirmed), linked to its

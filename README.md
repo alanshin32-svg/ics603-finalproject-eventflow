@@ -4,15 +4,30 @@
 
 Try a synthetic announcement such as “Intro to Git workshop hosted by 8bit
 on Jan 20, 2027 at 6 PM in POST 318.” Set the posted date to 2026-12-16.
-Check the draft against its source quotes. Saving is still in development.
+Or use **Try an example** for a relative date. Check the source quotes, edit the
+draft and confirm the details. Approval publishes the original text and reviewed
+fields to the shared library. Only use public or synthetic material. Open Saved
+events to filter, reopen and copy fields from earlier approvals.
+
+```mermaid
+flowchart LR
+    A[Officer browser] --> B[FastAPI on Cloud Run]
+    B --> C[Pydantic AI]
+    C --> D[Course model gateway]
+    B --> E[(Neon PostgreSQL)]
+    F[Secret Manager] --> B
+    G[GitHub Actions] --> H[Cloud Build]
+    H --> B
+```
 
 ## Cloud Run
 
 The deployment target is the `eventflow` service in `us-west1`. The Dockerfile
 starts FastAPI on Cloud Run's assigned port. The source upload includes only
 application code, the HTML page, container build files and locked dependencies.
-Supply the course token via Secret Manager. The current draft-only app needs no
-database credentials at runtime.
+Supply the course token, gateway and restricted database URL via Secret Manager.
+The runtime login can read reference lists and read or insert event records.
+The GitHub deployment uses a dedicated Cloud Build service account.
 
 After a first deployment, configure GitHub Workload Identity Federation for
 this repository's main branch and set the repository variable
@@ -25,7 +40,7 @@ source to the same service, retaining its runtime settings and URL.
 Turn ACM announcements into event drafts for officer review. Paste an
 announcement and its posted date to extract title, description, date, time,
 location, SIGs, optional outside hosts, and kind with source quotes and missing/uncertain flags. Python
-also checks for missing date and time. Review every field; nothing is saved.
+also checks for missing date and time. Only explicit approval saves a draft.
 
 `POST /draft` returns `sigs` as an array of names and `source_quotes.sigs` as
 the supporting excerpt. Each `outside_hosts` entry has a name, optional URL,
@@ -79,5 +94,4 @@ Every real draft requires human review, especially proposed relative dates.
 Blank announcements or missing/invalid posted dates return 422 before
 extraction. Missing gateway configuration returns 503; gateway or structured
 output failures return a generic 502. The page keeps your inputs, clears the
-previous result when submitting, and allows retrying. Copying, editing, approval,
-saving, retrieval, and scheduling checks remain unimplemented.
+previous result when submitting, and allows retrying. The database tests require a migrated DATABASE_URL and roll back their writes.
