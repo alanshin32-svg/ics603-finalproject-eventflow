@@ -28,9 +28,11 @@ jobs:
       - run: uv run ruff check
       - run: uv run mypy
       - name: Create the test schema
+        shell: bash
         run: |
           for migration in db/migrations/*.sql; do
-            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -1 -f "$migration"
+            sed '/^-- migrate:down/,$d' "$migration" |
+              psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -1 -f -
           done
       - run: uv run pytest
 

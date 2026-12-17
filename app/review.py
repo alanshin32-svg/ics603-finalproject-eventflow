@@ -5,9 +5,12 @@ from urllib.parse import urlsplit
 
 from app.models import Approval, DraftResponse
 
+ROOM_ALIASES = {"ICSPACE": "POST318B", "ICSPACEPOST318B": "POST318B"}
+
 
 def normalized(location: str) -> str:
-    return "".join(c for c in location.upper() if c.isalnum())
+    key = "".join(c for c in location.upper() if c.isalnum())
+    return ROOM_ALIASES.get(key, key)
 
 
 def hawaii_today() -> date:

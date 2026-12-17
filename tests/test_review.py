@@ -7,6 +7,14 @@ from dotenv import load_dotenv
 from fastapi.testclient import TestClient
 
 from app import main
+from app.review import normalized
+
+
+def test_icspace_room_aliases() -> None:
+    for name in ("ICSpace (POST 318B)", "post318b", "POST 318B", "ICSpace"):
+        assert normalized(name) == "POST318B"
+    assert normalized("POST 318") == "POST318"
+    assert normalized("POST 318C") == "POST318C"
 
 
 def test_future_date_boundary() -> None:
@@ -74,6 +82,8 @@ def test_review_save_reopen_and_conflict(monkeypatch) -> None:
         app.dependency_overrides[main.database] = lambda: conn
         try:
             with TestClient(app) as client:
+                rooms = client.get("/api/options").json()["rooms"]
+                assert {"ICSPACEPOST318B", "POST318B", "ICSPACE"} <= set(rooms)
                 for field, bad in [
                     ("time", ""),
                     ("date", ""),
@@ -119,6 +129,20 @@ def test_review_save_reopen_and_conflict(monkeypatch) -> None:
                 data["reviewed"]["date"] = "5555-03-06"
                 assert client.post("/api/events", json=data).status_code == 409
                 data["reviewed"]["date"] = "5555-03-05"
+                assert client.post("/api/events", json=data).status_code == 201
+                data["reviewed"].update(location="ICSpace (POST 318B)", title=key)
+                saved_room = client.post("/api/events", json=data)
+                assert saved_room.status_code == 201
+                room = conn.execute(
+                    """SELECT e.location, e.location_key, r.normalized_key
+                       FROM events e JOIN rooms r ON r.id = e.room_id WHERE e.id = %s""",
+                    (saved_room.json()["id"],),
+                ).fetchone()
+                assert room == ("ICSpace (POST 318B)", "POST318B", "POST318B")
+                data["reviewed"]["location"] = "POST318B"
+                same = client.post("/api/events", json=data)
+                assert same.status_code == 409 and key in same.text
+                data["reviewed"]["location"] = "POST 318"
                 assert client.post("/api/events", json=data).status_code == 201
                 monkeypatch.setattr("app.embeddings.embed", fake_embed)
             with TestClient(app) as reopened:
