@@ -113,7 +113,8 @@ inputs). If the form differs from this list, the form wins and this proposal's e
 match.
 • The ACM form lists SWITCH, ICSpark, 8bit, Grey Hats, Ballroom Dance, PANDA and Game Dev.
 • Known rooms list: a short hand-made list of rooms ACM uses (e.g. POST 318, POST 318B, POST 302,
-Holmes Hall 244), used to normalize locations (see Check and flag).
+Holmes Hall 244, Campus Center Ballroom, Campus Center Executive Dining Room and
+ITC 105AB), used to normalize locations (see Check and flag).
 • These lists are reference data, not personal information.
 • Permission: I will use only announcements I am allowed to share and ask the other officers before
 using anything that was not public. No sensitive data and no PII. If any data might be sensitive I
@@ -237,6 +238,11 @@ students” to find similar past events and reuse their wording. Later I will te
 beats keyword search, and whether it picks better style examples for new descriptions than “most
 recent of the same kind.”
 Human review
+Campus Center Dining Room is treated as shorthand for the Executive Dining Room.
+CC Ballroom and the full Information Technology Center room name match their
+registered venues. Unlisted venues display a notice and can still be saved with
+the supplied wording. A date flag without an explanation asks the officer to
+confirm the event date before saving.
 ICSpace, ICSpace (POST 318B), POST 318B and POST318B share one room and conflict
 check. Preserve the officer's wording and keep POST 318 distinct. When the model
 infers the year from the posting date, ask the officer to confirm the proposed
@@ -311,7 +317,8 @@ from the sample event library. Use the same model and inputs, check selected
 fields exactly and judge description fidelity and usability. Compare a subset
 with human ratings and check realism against sanitized officer announcements.
 Keep examples out of the public prompt pending evidence of benefit. Use Logfire
-to inspect agent calls with message content disabled.
+to inspect agent calls with message content disabled. Pytest keeps synthetic
+failure scenarios out of the hosted dashboard by disabling trace export.
 Biggest uncertainty: how reliably the model extracts correct fields, especially dates, times, and kind,
 without inventing values. I will run the 8 sample inputs, plus 5 or more real public ACM
 announcements with personal details removed, through the course model and record each field as

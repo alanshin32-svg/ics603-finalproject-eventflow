@@ -75,7 +75,7 @@ async function main() {
       {name: 'Club', url: null, sort_order: 2, source_quote: 'with Club'}
     ],
     kind: 'Workshop', missing_fields: ['time'], uncertain_fields: [
-      'date: The year 2026 is inferred from posted_date; confirm the event year.', 'Check the kind.'
+      'date: The year 2026 is inferred from posted_date; confirm the event year.', 'Check the kind.', 'date'
     ],
     source_quotes: {
       title: 'Intro to Git', description: 'Join us\nBring a laptop\nMeet in the lab', date: 'Nov 3', time: '6 PM',
@@ -109,7 +109,14 @@ async function main() {
   assert.match(elements['uncertain-fields'].textContent,/Please confirm the event year.*2026.*posting date/);
   assert.doesNotMatch(elements['uncertain-fields'].textContent,/posted_date/);
   assert.match(elements['uncertain-fields'].textContent,/Check the kind/);
+  assert.match(elements['uncertain-fields'].textContent,/Please confirm the event date/);
   assert.equal(elements['room-note'].textContent,'');
+  elements['edit-location'].value='Off-campus cafe';
+  elements.review.listeners.input({target:elements['edit-location']});
+  assert.match(elements['room-note'].textContent,/Unrecognized location/);
+  assert.equal(elements['edit-location'].value,'Off-campus cafe');
+  elements['edit-location'].value=draft.location;
+  elements.review.listeners.input({target:elements['edit-location']});
   assert.match(elements.status.textContent, /review/i);
   assertPreserved();
   console.log('PASS success: fields, quotes, flags, literal untrusted text, values, and restored submit');
