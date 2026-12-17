@@ -176,10 +176,17 @@ An announcement produces zero or one event; an event has one kind and at most on
 kind can have many events.
 In the first version, extracted drafts will remain unsaved until the officer approves them. Once
 approved, the application will save the original announcement, reviewed event fields, and review
-decisions in a persistent SQLite database. Rejected or incomplete drafts will not be saved, and
+decisions in PostgreSQL on Neon. Rejected or incomplete drafts will not be saved, and
 existing records will be unchanged.
+Create Event and Saved Events are the two main views. Approval opens a stable event
+page at /events/{id}. Officers can reopen it after a restart from a bookmark or the
+shared Saved Events library, see approved fields, original text, source quotes and
+review decisions, and copy individual fields without another model call. The public
+demo uses only synthetic or sanitized public announcements and has no individual accounts.
 Searchable text
-Event descriptions and original announcements. An officer might search “career events for new
+Saved Events supports semantic search using embeddings stored with pgvector in the
+same Neon database. Search includes event descriptions and original announcements.
+An officer might search “career events for new
 students” to find similar past events and reuse their wording. Later I will test whether semantic search
 beats keyword search, and whether it picks better style examples for new descriptions than “most
 recent of the same kind.”
