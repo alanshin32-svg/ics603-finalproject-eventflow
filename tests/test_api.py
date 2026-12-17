@@ -62,7 +62,7 @@ def test_joint_event_hosts(client: TestClient, monkeypatch: pytest.MonkeyPatch,
     assert draft["sigs"] == data["sigs"]
     assert draft["source_quotes"]["sigs"] == "SWITCH and 8bit"
     assert draft["outside_hosts"] == [
-        {**host, "sort_order": i} for i, host in enumerate(data["outside_hosts"], 1)
+        {**host, "sort_order": i} for i, host in enumerate(data["outside_hosts"])
     ]
 
 

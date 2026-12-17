@@ -75,7 +75,7 @@ class DraftResponse(BaseModel):
     @field_validator("outside_hosts")
     @classmethod
     def order_hosts(cls, hosts: list[OutsideHost]) -> list[OutsideHost]:
-        for position, host in enumerate(hosts, 1):
+        for position, host in enumerate(hosts):
             if host.sort_order is None:
                 host.sort_order = position
         if len({host.sort_order for host in hosts}) != len(hosts):
