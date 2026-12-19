@@ -1,6 +1,6 @@
 # EventFlow
 
-[Open EventFlow on Cloud Run](https://eventflow-443205028194.us-west1.run.app)
+[Open EventFlow on Cloud Run](https://eventflow-443205028194.us-west1.run.app) · [Watch the video demo](https://drive.google.com/file/d/14-d5yNA006rts3b_KVQzp13HApQLq-Pq/view?usp=sharing)
 
 Try a synthetic announcement such as “Intro to Git workshop hosted by 8bit
 on Jan 20, 2027 at 6 PM in POST 318.” Set the posted date to 2026-12-16.
